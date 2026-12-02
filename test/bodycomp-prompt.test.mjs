@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadAppFunctions } from './_load-app.mjs';
 
-const { buildBodyCompText } = loadAppFunctions(['buildBodyCompText']);
+const { buildBodyCompText, bodyCompReading } = loadAppFunctions(['bodyCompReading', 'buildBodyCompText']);
 
 const point = (month, w, f, lean, smm) => ({
   month, weight_kg: w, body_fat_pct: f, lean_mass_kg: lean, skeletal_muscle_mass_kg: smm,
@@ -50,4 +50,43 @@ test('no lean share is claimed when weight barely moved', () => {
   const t = buildBodyCompText(flat);
   assert.doesNotMatch(t, /was lean mass/);
   assert.doesNotMatch(t, /Last three reports/);
+});
+
+// The agreed muscle-only rule: muscle lost per kg fat lost, latest report vs the year.
+const ruleData = (prev, cur) => ({
+  first_month: '2025-11',
+  change_since_first: { body_fat_mass_kg: -17.6, skeletal_muscle_mass_kg: -7.5 }, // year ratio 0.43
+  trend: [
+    { month: '2026-09', body_fat_mass_kg: prev[0], skeletal_muscle_mass_kg: prev[1] },
+    { month: '2026-11', body_fat_mass_kg: cur[0], skeletal_muscle_mass_kg: cur[1] },
+  ],
+});
+
+test('muscle rule: triggers when muscle per kg fat is worse than the year', () => {
+  const r = bodyCompReading(ruleData([20.5, 53.5], [18.8, 52.4])); // 1.1 / 1.7 = 0.65
+  assert.equal(r.yearRatio, 0.43);
+  assert.equal(r.reportRatio, 0.65);
+  assert.equal(r.triggered, true);
+  assert.equal(r.from, '2026-09');
+});
+
+test('muscle rule: better than the year, or muscle gained, does not trigger', () => {
+  assert.equal(bodyCompReading(ruleData([20.5, 53.5], [18.5, 53.3])).triggered, false); // 0.1
+  const gained = bodyCompReading(ruleData([20.5, 53.5], [19.5, 53.9]));
+  assert.equal(gained.reportRatio, 0);
+  assert.equal(gained.triggered, false);
+});
+
+test('muscle rule: under 0.3kg of fat lost gives no ratio and never triggers', () => {
+  const r = bodyCompReading(ruleData([18.8, 52.4], [19.1, 52.3])); // the real Oct → Nov 2026
+  assert.equal(r.reportRatio, null);
+  assert.equal(r.triggered, false);
+  assert.equal(bodyCompReading({ trend: [{ month: '2026-11' }] }), null);
+});
+
+test('the prompt states the muscle rule result', () => {
+  const on = buildBodyCompText({ ...payload, ...ruleData([20.5, 53.5], [18.8, 52.4]), latest: payload.latest });
+  assert.match(on, /MUSCLE RULE .*0\.65 this report vs 0\.43 .*TRIGGERED/);
+  const off = buildBodyCompText({ ...payload, ...ruleData([18.8, 52.4], [19.1, 52.3]), latest: payload.latest });
+  assert.match(off, /n\/a \(under 0\.3kg of fat lost\).*not triggered/);
 });

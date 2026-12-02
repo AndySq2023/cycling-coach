@@ -1367,6 +1367,96 @@
   /* ── PERFORMANCE DASHBOARD (charts) ── */
   .charts-view { flex:1; overflow-y:auto; padding:32px 32px 44px; }
   .charts-view.hidden { display:none; }
+
+  /* ── BODY TAB (Hume body composition) ── */
+  .body-view { flex:1; overflow-y:auto; padding:32px clamp(16px,4vw,40px) 56px; }
+  .body-view.hidden { display:none; }
+  .bd-wrap { max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:20px; }
+  .bd-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:32px; display:flex; flex-direction:column; gap:22px; }
+  .bd-kicker { font-family:'Inter',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:var(--text-mid); }
+  .bd-h2 { margin:0; font-family:'Bricolage Grotesque',sans-serif; font-weight:700; font-size:clamp(24px,3.2vw,34px); line-height:1.08; letter-spacing:-0.01em; }
+  .bd-sub { margin:0; font-size:14px; color:var(--text-mid); }
+  .bd-mono { font-family:'DM Mono',monospace; }
+  .bd-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; }
+  .bd-head > div:not(.bd-key) { display:flex; flex-direction:column; gap:10px; max-width:720px; }
+  .bd-key { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text-mid); }
+  .bd-key i { width:22px; height:4px; border-radius:2px; background:var(--accent); }
+  .bd-spark { display:grid; grid-template-columns:200px 1fr 90px; gap:16px; align-items:center; padding:12px 0; border-top:1px solid #efe9dc; }
+  .bd-spark .nm { display:flex; flex-direction:column; gap:4px; }
+  .bd-spark .nm b { font-size:15px; font-weight:600; }
+  .bd-spark .nm span { font-family:'DM Mono',monospace; font-size:13px; color:var(--text-mid); }
+  .bd-spark .plot { position:relative; height:110px; }
+  .bd-spark .plot svg { position:absolute; inset:0; width:100%; height:100%; }
+  .bd-spark .dv { font-family:'DM Mono',monospace; font-size:18px; text-align:right; }
+  .bd-axis { position:relative; height:18px; font-family:'DM Mono',monospace; font-size:12px; color:var(--text-mid); }
+  .bd-axis span { position:absolute; white-space:nowrap; }
+  .bd-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .bd-tile { background:var(--surface2); border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:4px; }
+  .bd-tile span:first-child { font-size:12px; color:var(--text-mid); }
+  .bd-tile span:last-child { font-family:'DM Mono',monospace; font-size:20px; }
+  .bd-pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .bd-pcard { border:1px solid var(--border); border-radius:16px; padding:22px; display:flex; flex-direction:column; gap:16px; }
+  .bd-pcard.watch { border:2px solid var(--warn); padding:21px; }
+  .bd-pcard .top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .bd-pill { font-size:12px; font-weight:600; padding:3px 8px; border-radius:999px; }
+  .bd-pill.good { color:var(--good); background:#e3f0e7; }
+  .bd-pill.watch { color:#8a4a0c; background:#fbe7d1; }
+  .bd-pill.flat { color:var(--text-mid); background:var(--surface2); }
+  .bd-big { display:flex; align-items:baseline; gap:12px; }
+  .bd-big b { font-family:'DM Mono',monospace; font-size:44px; font-weight:500; }
+  .bd-big span { font-size:15px; color:var(--text-mid); }
+  .bd-bar { position:relative; height:34px; background:var(--surface2); border-radius:8px; overflow:hidden; }
+  .bd-bar .fill { position:absolute; left:0; top:0; bottom:0; border-radius:8px; }
+  .bd-bar .off { position:absolute; top:0; bottom:0; }
+  .bd-bar .lbl { position:absolute; top:8px; font-family:'DM Mono',monospace; font-size:13px; color:#fff; white-space:nowrap; }
+  .bd-note { font-size:12px; color:var(--text-muted); }
+  .bd-minis { display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13px; }
+  .bd-minis div { background:var(--surface2); border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; gap:8px; }
+  .bd-minis div.hot { background:#fbe7d1; }
+  .bd-gauge { background:var(--surface2); border-radius:16px; padding:22px; display:flex; flex-direction:column; gap:14px; }
+  .bd-gauge .ttl { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; align-items:baseline; }
+  .bd-gauge .track { position:relative; height:46px; }
+  .bd-gauge .line { position:absolute; left:0; right:0; top:20px; height:6px; border-radius:3px; background:linear-gradient(90deg,var(--good),#e8d9a8 45%,var(--warn)); }
+  .bd-gauge .yr { position:absolute; top:10px; width:2px; height:26px; background:var(--text-mid); }
+  .bd-gauge .dot { position:absolute; top:15px; width:16px; height:16px; border-radius:50%; background:var(--text); border:3px solid #fff; transform:translateX(-50%); }
+  .bd-gauge .lbls { position:relative; height:34px; font-size:12px; }
+  .bd-gauge .lbls span { position:absolute; line-height:1.3; text-align:center; }
+  .bd-metrics .row { display:grid; grid-template-columns:170px 150px 1fr 80px; gap:16px; align-items:center; padding:10px 0; border-top:1px solid #efe9dc; }
+  .bd-metrics .row.hdr { border-top:none; padding:0 0 10px; font-family:'Inter',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-muted); }
+  .bd-metrics .row:last-of-type { border-bottom:1px solid #efe9dc; }
+  .bd-metrics .fromto { font-family:'DM Mono',monospace; font-size:13px; color:var(--text-mid); }
+  .bd-metrics .chg { font-family:'DM Mono',monospace; text-align:right; }
+  .bd-dbar { position:relative; height:14px; background:linear-gradient(90deg,transparent calc(50% - 1px),#d9d3c4 calc(50% - 1px),#d9d3c4 calc(50% + 1px),transparent calc(50% + 1px)); }
+  .bd-dbar span { position:absolute; height:14px; border-radius:3px; }
+  .bd-legend { display:flex; flex-wrap:wrap; gap:18px; padding-top:12px; font-size:12px; color:var(--text-mid); }
+  .bd-legend span { display:flex; align-items:center; gap:6px; }
+  .bd-legend i { width:12px; height:12px; border-radius:3px; }
+  .bd-dark { background:var(--panel-dark); color:#F5F3EC; border:none; }
+  .bd-dark .bd-kicker { color:#b9b3a3; }
+  .bd-reads { display:grid; grid-template-columns:1fr auto; gap:1px; background:#3a362c; border-radius:12px; overflow:hidden; font-size:14px; }
+  .bd-reads span { background:#1f1c16; padding:12px 14px; }
+  .bd-reads span.v { font-family:'DM Mono',monospace; }
+  .bd-reads .hot { color:#f0b06a; }
+  .bd-reads .dim { color:#b9b3a3; }
+  .bd-rule { border:1px solid #3a362c; border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:8px; font-size:13px; line-height:1.5; }
+  .bd-rule .k { font-family:'Inter',sans-serif; font-size:11px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:#6f93f2; }
+  .bd-prop { background:var(--surface); color:var(--text); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .bd-prop .proposal-card { margin:0; border:none; padding:0; box-shadow:none; }
+  .bd-btn { min-height:48px; border-radius:12px; border:none; background:var(--accent); color:#fff; font:600 15px 'Space Grotesk',sans-serif; padding:0 20px; cursor:pointer; }
+  .bd-empty { max-width:560px; margin:48px auto; text-align:center; color:var(--text-mid); display:flex; flex-direction:column; gap:10px; }
+  @media (max-width: 720px) {
+    .bd-card { padding:20px; }
+    .bd-spark { grid-template-columns:1fr 64px; }
+    .bd-spark .plot { grid-column:1 / -1; grid-row:2; height:80px; }
+    .bd-spark .dv { grid-column:2; grid-row:1; }
+    .bd-axisrow { grid-template-columns:1fr !important; }
+    .bd-axisrow > :first-child, .bd-axisrow > :last-child { display:none; }
+    .bd-metrics .row { grid-template-columns:1fr 1fr 76px; gap:8px 12px; }
+    .bd-metrics .row .bd-dbar { grid-column:1 / -1; grid-row:2; }
+    .bd-metrics .row .chg { white-space:nowrap; }
+    .bd-metrics .row.hdr > :nth-child(3) { display:none !important; }
+    .bd-big b { font-size:36px; }
+  }
   .chart-grid { display:grid; grid-template-columns:1fr; gap:16px; max-width:860px; margin:0 auto; }
   .chart-card svg { width:100%; height:auto; display:block; margin-top:6px; }
   .chart-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:10px; }
@@ -1661,6 +1751,7 @@
       <button class="tab-btn" id="tab-schedule" onclick="switchTab('schedule')">Training</button>
       <button class="tab-btn" id="tab-routes" onclick="switchTab('routes')">Routes</button>
       <button class="tab-btn" id="tab-bands" onclick="switchTab('bands')">Strength</button>
+      <button class="tab-btn" id="tab-body" onclick="switchTab('body')">Body</button>
       <button class="tab-btn" id="tab-clear" onclick="confirmClearChat()" style="margin-left:auto;font-size:10px;letter-spacing:0.1em;" title="Clear chat history">Clear</button>
     </div>
 
@@ -1749,6 +1840,11 @@
           <p>Select a focus area above to generate a resistance band workout tailored to your cycling goals.</p>
         </div>
       </div>
+    </div>
+
+    <!-- BODY VIEW — Hume body composition: the year, the latest report, and how it feeds the plan -->
+    <div class="body-view hidden" id="bodyView">
+      <div id="bodyContent"></div>
     </div>
 
     <!-- ROUTES VIEW -->
@@ -2041,7 +2137,7 @@ const COACH_DATA_ALLOWLIST = {
       skeletal_muscle_mass_kg: 'skeletal muscle', visceral_fat_index: 'visceral fat', bmr_kcal: 'BMR' } },
     change_since_first: { label: 'change since first report', fields: { weight_kg: 'weight', body_fat_mass_kg: 'fat mass', lean_mass_kg: 'lean mass',
       skeletal_muscle_mass_kg: 'skeletal muscle', body_fat_pct: 'body fat %' } },
-    trend: { label: 'monthly trend', items: { month: 'month', weight_kg: 'weight', body_fat_pct: 'body fat %', lean_mass_kg: 'lean mass', skeletal_muscle_mass_kg: 'skeletal muscle' }, maxItems: 6 },
+    trend: { label: 'monthly trend', items: { month: 'month', weight_kg: 'weight', body_fat_pct: 'body fat %', body_fat_mass_kg: 'fat mass', lean_mass_kg: 'lean mass', skeletal_muscle_mass_kg: 'skeletal muscle' }, maxItems: 6 },
     missing_months: { label: 'missing months', list: true, maxItems: 12 },
   } },
   weather: { label: 'weather forecast (48h)', fields: {
@@ -2665,7 +2761,7 @@ function togglePanel() {
 // ── TAB SWITCHING ──────────────────────────────────────────
 function switchTab(tab) {
   currentTab = tab;
-  ['today','charts','chat','schedule','routes','bands'].forEach(t => {
+  ['today','charts','chat','schedule','routes','bands','body'].forEach(t => {
     const b = document.getElementById(`tab-${t}`);
     if (b) b.classList.toggle('active', t === tab);
   });
@@ -2681,6 +2777,7 @@ function switchTab(tab) {
   document.getElementById('scheduleView').classList.toggle('hidden', tab !== 'schedule');
   document.getElementById('routesView').classList.toggle('hidden', tab !== 'routes');
   document.getElementById('bandsView').classList.toggle('hidden', tab !== 'bands');
+  document.getElementById('bodyView').classList.toggle('hidden', tab !== 'body');
   document.getElementById('chatInputBar').style.display = tab === 'chat' ? '' : 'none';
 
   if (tab === 'today') renderDashboard();
@@ -2689,6 +2786,7 @@ function switchTab(tab) {
   if (tab === 'schedule' && trainingPlan.length) renderSchedule();
   if (tab === 'routes') { renderRoutes(); pullRoutes(); } // re-merge in case another device planned one
   if (tab === 'bands') renderResistanceLib();
+  if (tab === 'body') renderBody();
 }
 
 function switchTabTo(tab) { switchTab(tab); }
@@ -3755,9 +3853,280 @@ async function syncBodyComp(force = false) {
     const d = await res.json();
     if (d.error) throw new Error(d.error);
     athleteData.bodycomp = d;
+    if (currentTab === 'body') renderBody();
   } catch (err) {
     console.warn('Body composition sync failed:', err);
   }
+}
+
+// ── BODY TAB ──────────────────────────────────────────────
+// Design E of design/body-tab (Split.dc.html): 1 · the year as sparklines, 2 · the latest
+// report against the one before it, 3 · how it feeds the plan (the muscle-only rule, and
+// the real proposal card when there is one). Everything is drawn from athleteData.bodycomp.
+const bodyMonthIdx = ym => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? +m[1] * 12 + (+m[2] - 1) : null; };
+const BODY_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function bodyMonthName(ym, withYear) {
+  const i = bodyMonthIdx(ym);
+  if (i == null) return escapeHtml(String(ym || ''));
+  const name = BODY_MONTHS[i % 12];
+  return withYear ? `${name} ${String(Math.floor(i / 12)).slice(2)}` : name;
+}
+const bodySigned = (v, dp = 1) => (v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(dp));
+const bodyNum = (v, dp = 1) => (v == null ? '—' : Number(v).toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp }));
+
+function bodySpark(bc, key, color, label) {
+  const pts = bc.trend.filter(p => p[key] != null && bodyMonthIdx(p.month) != null);
+  if (pts.length < 2) return '';
+  const i0 = bodyMonthIdx(pts[0].month), span = Math.max(1, bodyMonthIdx(pts[pts.length - 1].month) - i0);
+  const vals = pts.map(p => p[key]);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const pad = (hi - lo || 1) * 0.08; lo -= pad; hi += pad;
+  const X = p => (((bodyMonthIdx(p.month) - i0) / span) * 1000).toFixed(1);
+  const Y = v => (4 + (1 - (v - lo) / (hi - lo)) * 92).toFixed(1);
+  const xy = p => `${X(p)} ${Y(p[key])}`;
+  const body = pts.slice(0, -1).map((p, i) => `${i ? 'L' : 'M'}${xy(p)}`).join(' ');
+  const a = pts[pts.length - 2], b = pts[pts.length - 1];
+  const gaps = (bc.missing_months || []).map(m => bodyMonthIdx(m)).filter(i => i != null && i > i0)
+    .map(i => `<rect x="${(((i - i0 - 0.5) / span) * 1000).toFixed(1)}" y="0" width="${(1000 / span).toFixed(1)}" height="100" fill="#f4f0e7"/>`).join('');
+  return `<svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(label)}">
+    ${gaps}
+    ${pts.length > 2 ? `<path d="${body}" stroke="${color}" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>` : ''}
+    <path d="M${xy(a)} L${xy(b)}" stroke="var(--accent)" stroke-width="4" fill="none" vector-effect="non-scaling-stroke"/>
+    <path d="M${xy(pts[0])} h0 M${xy(a)} h0 M${xy(b)} h0" stroke="${color}" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+  </svg>`;
+}
+
+function renderBody() {
+  const el = document.getElementById('bodyContent');
+  if (!el) return;
+  const bc = athleteData.bodycomp;
+  if (!bc || !Array.isArray(bc.reports) || !bc.reports.length) {
+    el.innerHTML = `<div class="bd-empty"><div class="bd-h2" style="font-size:24px">No body composition yet</div>
+      <p class="bd-sub">${API.bodycomp == null
+        ? 'Body composition comes from the Hume Google Sheet through the hosted app, so it only shows there — not on the local build.'
+        : 'Waiting for the Hume Sheet. Reports land monthly; if this stays empty, check the GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY and HUME_SHEET_ID settings.'}</p></div>`;
+    return;
+  }
+  const esc = escapeHtml;
+  const reps = bc.reports, first = reps[0], cur = reps[reps.length - 1], prev = reps.length > 1 ? reps[reps.length - 2] : null;
+  const startOf = k => first.metrics[k]?.start ?? first.metrics[k]?.end ?? null;
+  const endOf = (r, k) => r?.metrics[k]?.end ?? null;
+  const rd = bodyCompReading(bc);
+  const c = bc.change_since_first || {};
+
+  // ── 1 · THE YEAR ──
+  const sparkRow = (key, name, color, nameColor) => {
+    const s = startOf(key), e = endOf(cur, key);
+    const svg = bodySpark(bc, key, color, `${name} from ${bodyNum(s)} to ${bodyNum(e)} kg`);
+    if (!svg) return '';
+    return `<div class="bd-spark">
+      <div class="nm"><b${nameColor ? ` style="color:${nameColor}"` : ''}>${name}</b><span>${bodyNum(s)} → ${bodyNum(e)} kg</span></div>
+      <div class="plot">${svg}</div>
+      <div class="dv">${bodySigned(s != null && e != null ? e - s : null)}</div>
+    </div>`;
+  };
+  const i0 = bodyMonthIdx(bc.trend[0]?.month), iN = bodyMonthIdx(bc.trend[bc.trend.length - 1]?.month);
+  const span = i0 != null && iN != null ? Math.max(1, iN - i0) : 1;
+  const axisMarks = [];
+  if (i0 != null && iN != null) {
+    for (let i = i0 + 3; i < iN - 1; i += 3) axisMarks.push(`<span style="left:${((i - i0) / span * 100).toFixed(2)}%;transform:translateX(-50%)">${BODY_MONTHS[i % 12]}</span>`);
+    (bc.missing_months || []).forEach(m => { const i = bodyMonthIdx(m); if (i != null && i > i0 && i < iN) axisMarks.push(`<span style="left:${((i - i0) / span * 100).toFixed(2)}%;transform:translateX(-50%);top:0;color:var(--text-muted)">no ${BODY_MONTHS[i % 12]}</span>`); });
+  }
+  const months = i0 != null && iN != null ? iN - i0 : null;
+  const dW = c.weight_kg, dF = c.body_fat_mass_kg, dM = c.skeletal_muscle_mass_kg;
+  const yearHead = dW == null ? `Body composition since ${bodyMonthName(bc.first_month, true)}.`
+    : `${dW <= 0 ? 'Down' : 'Up'} ${bodyNum(Math.abs(dW))} kg ${months && months >= 11 ? 'in a year' : `in ${months} months`}${dF != null && dM != null
+      ? `: ${bodyNum(Math.abs(dF))} kg of fat ${dF <= 0 ? 'off' : 'on'} and ${bodyNum(Math.abs(dM))} kg of muscle ${dM <= 0 ? 'lost' : 'gained'}.` : '.'}`;
+  const tile = (label, val) => `<div class="bd-tile"><span>${label}</span><span>${val}</span></div>`;
+  const year = `
+    <section class="bd-card" aria-labelledby="bdYear">
+      <div class="bd-head">
+        <div>
+          <div class="bd-kicker">1 · The year · ${bodyMonthName(bc.first_month, true)} to ${bodyMonthName(bc.latest_month, true)}</div>
+          <h2 class="bd-h2" id="bdYear">${yearHead}</h2>
+        </div>
+        ${prev ? `<div class="bd-key"><i></i>Latest step, ${bodyMonthName(prev.month)} → ${bodyMonthName(cur.month)}, opened up in section 2</div>` : ''}
+      </div>
+      <div>
+        ${sparkRow('weight_kg', 'Weight', 'var(--text)')}
+        ${sparkRow('body_fat_mass_kg', 'Fat mass', 'var(--warn)', '#b8681a')}
+        ${sparkRow('skeletal_muscle_mass_kg', 'Skeletal muscle', '#6f93f2', 'var(--accent-dim)')}
+        <div class="bd-spark bd-axisrow" style="padding-top:8px">
+          <span></span>
+          <div class="bd-axis">
+            <span style="left:0">${bodyMonthName(bc.trend[0]?.month, true)}</span>
+            ${axisMarks.join('')}
+            <span style="right:0">${bodyMonthName(bc.trend[bc.trend.length - 1]?.month, true)}</span>
+          </div>
+          <span style="font-size:12px;color:var(--text-mid);text-align:right">kg, month end</span>
+        </div>
+      </div>
+      <div class="bd-tiles">
+        ${tile('Body fat', `${bodyNum(startOf('body_fat_pct'))} → ${bodyNum(endOf(cur, 'body_fat_pct'))}%`)}
+        ${tile('Visceral index', `${bodyNum(startOf('visceral_fat_index'), 0)} → ${bodyNum(endOf(cur, 'visceral_fat_index'), 0)}`)}
+        ${tile('Muscle lost per kg fat lost', rd?.yearRatio != null ? `${rd.yearRatio.toFixed(2)} kg` : '—')}
+        ${tile('BMR', `${bodyNum(startOf('bmr_kcal'), 0)} → ${bodyNum(endOf(cur, 'bmr_kcal'), 0)}`)}
+      </div>
+    </section>`;
+
+  // ── 2 · THIS REPORT ──
+  let report = '';
+  if (prev && rd) {
+    const gap = (bc.missing_months || []).filter(m => { const i = bodyMonthIdx(m); return i > bodyMonthIdx(prev.month) && i < bodyMonthIdx(cur.month); });
+    const fatDown = rd.fat != null && rd.fat <= -0.2, fatUp = rd.fat != null && rd.fat >= 0.2;
+    const muscleHolding = rd.muscle != null && rd.muscle >= -0.2;
+    const headline = `Fat ${rd.fat == null ? 'not reported' : `${rd.fat <= 0 ? 'down' : 'up'} ${bodyNum(Math.abs(rd.fat))} kg`}, muscle ${rd.muscle == null ? 'not reported' : `${rd.muscle <= 0 ? 'down' : 'up'} ${bodyNum(Math.abs(rd.muscle))} kg`}. `
+      + (rd.triggered ? 'Muscle is falling faster than the year average.'
+        : rd.reportRatio == null ? (muscleHolding ? 'Muscle is holding.' : 'Too little fat came off to judge muscle against it.')
+        : 'Muscle is holding at or better than the year average.');
+    const pct = (a, b) => (a != null && b != null && a !== 0 ? ((b - a) / a) * 100 : null);
+    const barCard = (key, name, nameColor, fillColor, hatch, pill, watch, minis) => {
+      const a = endOf(prev, key), b = endOf(cur, key);
+      if (a == null || b == null) return '';
+      const scale = Math.max(5, Math.ceil(Math.max(a, b) / 5) * 5 + 5);
+      const lowP = (Math.min(a, b) / scale) * 100, highP = (Math.max(a, b) / scale) * 100;
+      const d = b - a, p = pct(a, b);
+      return `<div class="bd-pcard${watch ? ' watch' : ''}">
+        <div class="top"><span style="font-size:15px;font-weight:600;color:${nameColor}">${name}</span>${pill}</div>
+        <div class="bd-big"><b>${bodySigned(d)}</b><span>kg · ${bodySigned(p)}%</span></div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div class="bd-bar" role="img" aria-label="${name}: ${bodyMonthName(prev.month)} ${bodyNum(a)} kg, ${bodyMonthName(cur.month)} ${bodyNum(b)} kg">
+            <div class="fill" style="width:${highP.toFixed(1)}%;background:${fillColor}"></div>
+            <div class="off" style="left:${lowP.toFixed(1)}%;width:${(highP - lowP).toFixed(1)}%;background:repeating-linear-gradient(135deg,${hatch} 0 4px,#fff 4px 8px)"></div>
+            <span class="lbl" style="left:10px">${bodyMonthName(prev.month)} ${bodyNum(a)}</span>
+            ${lowP > 35 ? `<span class="lbl" style="left:calc(${lowP.toFixed(1)}% - 76px)">${bodyMonthName(cur.month)} ${bodyNum(b)}</span>` : ''}
+          </div>
+          <div class="bd-note">Bar runs 0–${scale} kg. Hatched: what ${d <= 0 ? 'came off' : 'went on'}.</div>
+        </div>
+        <div class="bd-minis">${minis}</div>
+      </div>`;
+    };
+    const mini = (label, val, hot) => `<div${hot ? ' class="hot"' : ''}><span>${label}</span><span class="bd-mono">${val}</span></div>`;
+    const fatPill = fatDown ? '<span class="bd-pill good">Going the right way</span>' : fatUp ? '<span class="bd-pill watch">Going the wrong way</span>' : '<span class="bd-pill flat">About level</span>';
+    const musPill = rd.triggered ? '<span class="bd-pill watch">Watch</span>' : muscleHolding ? '<span class="bd-pill good">Holding</span>' : '<span class="bd-pill flat">At year pace or better</span>';
+    const dSub = (endOf(cur, 'subcutaneous_fat_kg') != null && endOf(prev, 'subcutaneous_fat_kg') != null) ? endOf(cur, 'subcutaneous_fat_kg') - endOf(prev, 'subcutaneous_fat_kg') : null;
+    const dLean = (endOf(cur, 'lean_mass_kg') != null && endOf(prev, 'lean_mass_kg') != null) ? endOf(cur, 'lean_mass_kg') - endOf(prev, 'lean_mass_kg') : null;
+
+    // Gauge: 0 → 1 kg muscle per kg fat (stretched if a ratio runs past 1).
+    const gMax = Math.max(1, rd.reportRatio || 0, rd.yearRatio || 0);
+    const gp = v => Math.min(100, (v / gMax) * 100).toFixed(1);
+    const gauge = rd.yearRatio == null ? '' : `
+      <div class="bd-gauge">
+        <div class="ttl"><span style="font-size:15px;font-weight:600">Muscle lost for every kg of fat lost</span><span style="font-size:13px;color:var(--text-mid)">Lower is better · 0 means all muscle kept</span></div>
+        <div class="track" role="img" aria-label="Year average ${rd.yearRatio.toFixed(2)}${rd.reportRatio != null ? `, this report ${rd.reportRatio.toFixed(2)}` : ', this report not measurable'}">
+          <div class="line"></div>
+          <div class="yr" style="left:${gp(rd.yearRatio)}%"></div>
+          ${rd.reportRatio != null ? `<div class="dot" style="left:${gp(rd.reportRatio)}%"></div>` : ''}
+        </div>
+        <div class="lbls">
+          <span class="bd-mono" style="left:0;color:var(--text-mid)">0</span>
+          <span style="left:${gp(rd.yearRatio)}%;transform:translateX(-50%);color:var(--text-mid)">Year average<br><span class="bd-mono">${rd.yearRatio.toFixed(2)}</span></span>
+          ${rd.reportRatio != null ? `<span style="left:${gp(rd.reportRatio)}%;transform:translateX(-50%);font-weight:600">This report<br><span class="bd-mono">${rd.reportRatio.toFixed(2)}</span></span>` : ''}
+          <span class="bd-mono" style="right:0;color:var(--text-mid)">${gMax.toFixed(1)}</span>
+        </div>
+        ${rd.reportRatio == null ? `<div class="bd-note">This report: under 0.3 kg of fat came off, so there's no ratio to compare.</div>` : ''}
+      </div>`;
+
+    // Every metric, previous report end → latest end. dir: -1 lower is the goal, +1 higher, 0 neutral.
+    const METRICS = [
+      ['body_fat_mass_kg', 'Fat mass', ' kg', -1, true], ['skeletal_muscle_mass_kg', 'Skeletal muscle', ' kg', 1, true],
+      ['weight_kg', 'Weight', ' kg', -1], ['body_fat_pct', 'Body fat', '%', -1], ['subcutaneous_fat_kg', 'Subcutaneous fat', ' kg', -1],
+      ['visceral_fat_index', 'Visceral index', '', -1], ['lean_mass_kg', 'Lean mass', ' kg', 1], ['body_cell_mass_kg', 'Body cell mass', ' kg', 0],
+      ['body_water_pct', 'Body water', '%', 0], ['bmr_kcal', 'BMR', ' kcal', 0], ['metabolic_age_yrs', 'Metabolic age', '', 0],
+    ];
+    const rows = METRICS.map(([k, name, unit, dir, bold]) => {
+      const a = endOf(prev, k), b = endOf(cur, k);
+      if (a == null || b == null) return '';
+      const dp = Number.isInteger(a) && Number.isInteger(b) ? 0 : 1;
+      const d = Math.round((b - a) * 10) / 10, p = pct(a, b) || 0;
+      const toward = dir === 0 || d === 0 ? 0 : Math.sign(d) === dir ? 1 : -1;
+      const col = toward > 0 ? 'var(--good)' : toward < 0 ? 'var(--warn)' : '#b9b3a3';
+      const txt = toward > 0 ? 'var(--good)' : toward < 0 ? '#b8681a' : 'var(--text-mid)';
+      const w = Math.min(50, (Math.abs(p) / 10) * 50);
+      const bar = d === 0 ? '' : `<span style="${d < 0 ? 'right' : 'left'}:50%;width:${w.toFixed(1)}%;background:${col}"></span>`;
+      const pt = unit === '%' ? ' pt' : '';
+      return `<div class="row"><span${bold ? ' style="font-weight:600"' : ''}>${name}</span>
+        <span class="fromto">${bodyNum(a, dp)} → ${bodyNum(b, dp)}${unit}</span>
+        <div class="bd-dbar" role="img" aria-label="${name} ${bodySigned(p)}%">${bar}</div>
+        <span class="chg" style="color:${txt}">${bodySigned(d, dp)}${pt}</span></div>`;
+    }).join('');
+
+    report = `
+    <section class="bd-card" aria-labelledby="bdReport">
+      <div class="bd-head"><div>
+        <div class="bd-kicker">2 · This report · ${bodyMonthName(prev.month)} → ${bodyMonthName(cur.month, true)}</div>
+        <h2 class="bd-h2" id="bdReport">${headline}</h2>
+        ${gap.length ? `<p class="bd-sub">There is no ${gap.map(m => bodyMonthName(m, true)).join(' or ')} report, so this compares the end of ${bodyMonthName(cur.month)} with the end of ${bodyMonthName(prev.month)}.</p>` : ''}
+      </div></div>
+      <div class="bd-pair">
+        ${barCard('body_fat_mass_kg', 'Fat mass', '#b8681a', 'var(--warn)', '#f6dcbf', fatPill, false,
+          mini('Subcutaneous', dSub == null ? '—' : `${bodySigned(dSub)} kg`) + mini('Visceral', `${bodyNum(endOf(prev, 'visceral_fat_index'), 0)} → ${bodyNum(endOf(cur, 'visceral_fat_index'), 0)}`))}
+        ${barCard('skeletal_muscle_mass_kg', 'Skeletal muscle', 'var(--accent-dim)', 'var(--accent)', '#d4def7', musPill, rd.triggered,
+          mini('Lean mass', dLean == null ? '—' : `${bodySigned(dLean)} kg`) + mini('Per kg fat', rd.reportRatio == null ? 'n/a' : `${rd.reportRatio.toFixed(2)} kg`, rd.triggered))}
+      </div>
+      ${gauge}
+      <div class="bd-metrics">
+        <div class="row hdr"><span>Every metric</span><span>${bodyMonthName(prev.month)} → ${bodyMonthName(cur.month)}</span><span style="display:flex;justify-content:space-between"><span>−10%</span><span>0</span><span>+10%</span></span><span style="text-align:right">Change</span></div>
+        ${rows}
+        <div class="bd-legend">
+          <span><i style="background:var(--good)"></i>Moving toward the goal</span>
+          <span><i style="background:var(--warn)"></i>Moving against it</span>
+          <span><i style="background:#b9b3a3"></i>Neutral</span>
+          <span>Bar length is percentage change.</span>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  // ── 3 · INTO THE TRAINING PLAN ──
+  let plan = '';
+  if (rd) {
+    const hs = typeof hardSetSummary === 'function' ? hardSetSummary() : null;
+    const MC = globalThis.MuscleCore;
+    const upper = hs && MC ? Math.round(MC.TRACKED.reduce((s, m) => s + (hs.week[m] || 0), 0) * 10) / 10 : null;
+    const proposal = pendingProposal ? proposalCardHtml('body') : '';
+    const side = proposal ? `<div class="bd-prop">${proposal}</div>`
+      : `<div class="bd-prop">
+          <div class="bd-kicker" style="color:var(--accent)">Coach proposal</div>
+          ${rd.triggered
+            ? `<div style="font-size:16px;font-weight:600;line-height:1.35">The muscle rule is triggered. The coach can suggest a strength change for you to approve.</div>
+               <button class="bd-btn" onclick="askCoachAboutMuscle()">Ask the coach for a strength proposal</button>`
+            : `<div style="font-size:16px;font-weight:600;line-height:1.35">Nothing to change. The muscle rule isn't triggered, so this report is a note for the coach, not a plan change.</div>`}
+          <div class="bd-note">A proposal shows up here, on Today and in Chat. Nothing changes until you tap Apply, and every change can be undone.</div>
+        </div>`;
+    plan = `
+    <section class="bd-card bd-dark" aria-labelledby="bdPlan">
+      <div class="bd-head"><div>
+        <div class="bd-kicker">Into the training plan</div>
+        <h2 class="bd-h2" id="bdPlan" style="font-size:clamp(22px,3vw,30px)">The coach reads this report and can suggest a strength change. Nothing changes until you approve it.</h2>
+      </div></div>
+      <div class="bd-pair">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:13px;color:#b9b3a3">What the coach reads</div>
+          <div class="bd-reads">
+            <span>Fat mass, ${bodyMonthName(rd.from)} → ${bodyMonthName(rd.to)}</span><span class="v">${bodySigned(rd.fat)} kg</span>
+            <span>Skeletal muscle, ${bodyMonthName(rd.from)} → ${bodyMonthName(rd.to)}</span><span class="v${rd.triggered ? ' hot' : ''}">${bodySigned(rd.muscle)} kg</span>
+            <span>Muscle per kg fat · this vs year</span><span class="v${rd.triggered ? ' hot' : ''}">${rd.reportRatio != null ? rd.reportRatio.toFixed(2) : 'n/a'} vs ${rd.yearRatio != null ? rd.yearRatio.toFixed(2) : 'n/a'}</span>
+            <span>Upper-body hard sets this week</span><span class="v${upper == null ? ' dim' : ''}">${upper == null ? 'from Strength tab' : upper}</span>
+            <span>Rule triggered</span><span class="${rd.triggered ? 'hot' : 'dim'}">${rd.triggered ? 'Muscle ratio worse than year' : 'No'}</span>
+          </div>
+          <div class="bd-rule">
+            <span class="k">The rule · agreed</span>
+            <span><b>Muscle only.</b> If skeletal muscle lost per kg of fat lost is worse than the year average, the coach may propose a strength change.</span>
+            <span style="color:#b9b3a3">Everything else (fat, weight, visceral, body fat %) stays a one-line note, never a plan change. Every proposal waits for your approval and can be undone.</span>
+          </div>
+        </div>
+        ${side}
+      </div>
+    </section>`;
+  }
+
+  el.innerHTML = `<div class="bd-wrap">${year}${report}${plan}</div>`;
+}
+
+function askCoachAboutMuscle() {
+  switchTab('chat');
+  sendMessage('My latest Hume report triggers the muscle rule — muscle lost per kg of fat is worse than the year average. Propose a strength change, using my strength log and hard sets.');
 }
 
 async function syncWeather() {
@@ -3952,6 +4321,33 @@ function saveFtp() {
 // metered rides alone and always reaches the prompt. Same trap as the schedule-write
 // block that was once gated behind `if (trainingPlan.length)`: never hide a capability
 // or a fact behind an unrelated setting.
+// The agreed body-comp → plan rule, MUSCLE ONLY: skeletal muscle lost per kg of fat lost,
+// latest report vs the one before it, compared with the same ratio for the whole record.
+// Worse than the year → the coach may propose a strength change. Everything else in body
+// comp stays a note. Pure (reads the /api/bodycomp payload or its allowlisted view) so the
+// Body tab and the prompt can't disagree, and test/bodycomp-prompt.test.mjs pins it.
+// A ratio needs at least 0.3kg of fat lost — below that it's bioimpedance noise and the
+// division explodes; muscle gained counts as 0 lost.
+function bodyCompReading(bc) {
+  if (!bc || !Array.isArray(bc.trend) || bc.trend.length < 2) return null;
+  const r1 = v => Math.round(v * 10) / 10;
+  const r2 = v => Math.round(v * 100) / 100;
+  const tr = bc.trend, cur = tr[tr.length - 1], prev = tr[tr.length - 2];
+  const d = k => (cur[k] != null && prev[k] != null ? r1(cur[k] - prev[k]) : null);
+  const ratio = (dFat, dMuscle) =>
+    dFat != null && dMuscle != null && dFat <= -0.3 ? r2(Math.max(0, -dMuscle) / -dFat) : null;
+  const c = bc.change_since_first || {};
+  const fat = d('body_fat_mass_kg'), muscle = d('skeletal_muscle_mass_kg');
+  const yearRatio = ratio(c.body_fat_mass_kg, c.skeletal_muscle_mass_kg);
+  const reportRatio = ratio(fat, muscle);
+  return {
+    from: prev.month, to: cur.month,
+    weight: d('weight_kg'), fat, muscle,
+    yearRatio, reportRatio,
+    triggered: reportRatio != null && yearRatio != null && reportRatio > yearRatio,
+  };
+}
+
 // Body composition for the coach prompt, from the Hume monthly reports. Pure (takes the
 // /api/bodycomp payload, returns text) so test/bodycomp-prompt.test.mjs can pin it.
 // The governing goal is keeping muscle while losing fat and still performing, so the
@@ -3986,6 +4382,11 @@ function buildBodyCompText(bc) {
       const share = leanShare(dw, dl);
       t += `\nLast three reports (${a.month} → ${b.month}): weight ${sgn(dw)}kg, lean mass ${sgn(dl)}kg, skeletal muscle ${sgn(dm)}kg${share != null ? ` — ${share}% of the loss was lean mass` : ''}.`;
     }
+  }
+
+  const rd = bodyCompReading(bc);
+  if (rd) {
+    t += `\nMUSCLE RULE — latest report (${rd.from} → ${rd.to}): fat mass ${sgn(rd.fat)}kg, skeletal muscle ${sgn(rd.muscle)}kg. Muscle lost per kg of fat lost: ${rd.reportRatio != null ? rd.reportRatio : 'n/a (under 0.3kg of fat lost)'} this report vs ${rd.yearRatio != null ? rd.yearRatio : 'n/a'} since ${bc.first_month} → ${rd.triggered ? 'TRIGGERED: you MAY propose a strength change (see below)' : 'not triggered: body composition is a note only'}.`;
   }
 
   t += `\nMonthly trend (end of each report period): ` + tr.slice(-6).map(p =>
@@ -4712,7 +5113,7 @@ You can change the Training schedule and the Strength library — but every chan
 - Never say you HAVE changed the plan. Say what you propose. A proposal exists only if the plan_proposal block is in this SAME reply — prose alone does nothing.
 - Every change needs a "why" that names the evidence: numbers from the data above (e.g. "HRV 18% below 7-day baseline, recovery 31%", "RPE 9 on Tuesday's threshold, legs heavy"). "Feels right" is not evidence.
 - Change nothing when nothing warrants it. At most 5 changes per proposal; a few high-confidence changes beat many small ones.
-- A body-weight or body-composition trend moving against the goal is a coach_notes note and one line in your reply — never a plan change on its own.
+- A body-weight or body-composition trend moving against the goal is a coach_notes note and one line in your reply — never a plan change on its own. ONE exception, muscle only: when the BODY COMPOSITION block's MUSCLE RULE says TRIGGERED, you may propose a STRENGTH change — an extra band session on a rest day, or more hard sets for under-served upper-body muscles — with a why that cites both ratios. Fat, weight, visceral fat and body-fat % never trigger a change.
 - Never re-propose anything listed under DISMISSED PROPOSALS unless there is new evidence, and then say what is new in the why.
 - Rides log themselves from Strava; you never need to propose a change just to record a ride that happened.`;
 
@@ -5012,7 +5413,7 @@ Reply in exactly ONE of two ways, and nothing else:
 1. Something genuinely warrants a change → a single plan_proposal block (format in the system prompt). At most 5 changes. Every change's "why" names the evidence above.
 2. Nothing warrants a change → exactly {"nochange": true, "reading": "<two short, honest sentences on how the week is going>"}
 
-Change nothing when nothing warrants it. Few high-confidence changes beat many small ones. A weight or body-composition trend is never, on its own, a reason to change a session — mention it in the reading instead.`;
+Change nothing when nothing warrants it. Few high-confidence changes beat many small ones. A weight or body-composition trend is never, on its own, a reason to change a session — mention it in the reading instead. The one exception is the MUSCLE RULE in the system prompt: only when it says TRIGGERED may you propose a strength change for it.`;
 
   try {
     const res = await coachFetch(API.chat + '/api/chat', {
@@ -6226,6 +6627,7 @@ function renderProposalSurfaces() {
   const undo = document.getElementById('undoCoachBtn');
   if (undo) undo.style.display = coachSnapshots.length ? '' : 'none';
   if (typeof renderDashboard === 'function') renderDashboard();
+  if (currentTab === 'body') renderBody();
 }
 
 // A quiet review: one line, no card, nothing to act on.
