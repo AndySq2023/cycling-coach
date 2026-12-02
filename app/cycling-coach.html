@@ -2557,6 +2557,11 @@ async function coachFetch(url, options = {}) {
 }
 
 // ── INIT ───────────────────────────────────────────────────
+// Body comp sync state — read by syncBodyComp(), which init() calls, so declared above it.
+let _bodycompTried = false;
+let _bodycompLoading = false;
+let _bodycompError = null;
+
 (function init() {
   // The data panel is an overlay drawer that starts closed (see the "collapsed"
   // class in the markup) so it isn't covering content or exposing synced data
@@ -2786,7 +2791,10 @@ function switchTab(tab) {
   if (tab === 'schedule' && trainingPlan.length) renderSchedule();
   if (tab === 'routes') { renderRoutes(); pullRoutes(); } // re-merge in case another device planned one
   if (tab === 'bands') renderResistanceLib();
-  if (tab === 'body') renderBody();
+  if (tab === 'body') {
+    if (!athleteData.bodycomp && !_bodycompLoading) syncBodyComp(); // retry a failed or skipped load
+    renderBody();
+  }
 }
 
 function switchTabTo(tab) { switchTab(tab); }
@@ -3841,21 +3849,27 @@ async function syncIntervals(force = false) {
 }
 
 // Body composition from the Hume monthly reports, via /api/bodycomp (Google Sheet).
-// Hosted-only: there is no local proxy route, so local dev leaves it null. Silent by
-// design — there's no panel for it yet, and a missing Sheet should never block the coach.
-let _bodycompTried = false;
+// Hosted-only: there is no local proxy route, so local dev leaves it null. A failure never
+// blocks the coach; the Body tab shows it and retries when opened. The state flags
+// (_bodycompTried/_bodycompLoading/_bodycompError) live above init(), which calls this.
 async function syncBodyComp(force = false) {
   if (API.bodycomp == null) return;
   _bodycompTried = true;
+  _bodycompLoading = true;
+  if (currentTab === 'body') renderBody();
   try {
     const res = await coachFetch(API.bodycomp + '/api/bodycomp' + (force ? '?fresh=1' : ''));
     if (!res.ok) throw new Error(`Server error ${res.status}`);
     const d = await res.json();
     if (d.error) throw new Error(d.error);
     athleteData.bodycomp = d;
-    if (currentTab === 'body') renderBody();
+    _bodycompError = null;
   } catch (err) {
+    _bodycompError = err?.message || String(err);
     console.warn('Body composition sync failed:', err);
+  } finally {
+    _bodycompLoading = false;
+    if (currentTab === 'body') renderBody();
   }
 }
 
@@ -3901,10 +3915,16 @@ function renderBody() {
   if (!el) return;
   const bc = athleteData.bodycomp;
   if (!bc || !Array.isArray(bc.reports) || !bc.reports.length) {
-    el.innerHTML = `<div class="bd-empty"><div class="bd-h2" style="font-size:24px">No body composition yet</div>
-      <p class="bd-sub">${API.bodycomp == null
-        ? 'Body composition comes from the Hume Google Sheet through the hosted app, so it only shows there — not on the local build.'
-        : 'Waiting for the Hume Sheet. Reports land monthly; if this stays empty, check the GOOGLE_SERVICE_ACCOUNT_EMAIL, GOOGLE_PRIVATE_KEY and HUME_SHEET_ID settings.'}</p></div>`;
+    const title = API.bodycomp != null && _bodycompLoading ? 'Loading your Hume reports…'
+      : _bodycompError ? 'Couldn’t load body composition' : 'No body composition yet';
+    const msg = API.bodycomp == null
+      ? 'Body composition comes from the Hume Google Sheet through the hosted app, so it only shows there — not on the local build.'
+      : _bodycompLoading ? 'Reading the Hume body composition Sheet.'
+      : _bodycompError ? `${escapeHtml(_bodycompError)}`
+      : 'The Hume Sheet has no monthly reports yet.';
+    el.innerHTML = `<div class="bd-empty"><div class="bd-h2" style="font-size:24px">${title}</div>
+      <p class="bd-sub">${msg}</p>
+      ${_bodycompError && !_bodycompLoading ? '<div><button class="bd-btn" onclick="syncBodyComp(true)">Try again</button></div>' : ''}</div>`;
     return;
   }
   const esc = escapeHtml;

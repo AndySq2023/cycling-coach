@@ -14,11 +14,11 @@ const html = readFileSync(new URL('../app/cycling-coach.html', import.meta.url),
 const initAt = html.indexOf('(function init()');
 
 // Globals read during init() — via renderProposalSurfaces, renderCoachSees,
-// coachDataView, loadProposalState, startStatePolling.
+// coachDataView, loadProposalState, startStatePolling, syncBodyComp.
 const READ_DURING_INIT = [
   'PC', 'pendingProposal', 'coachSnapshots', 'dismissedChanges', 'lastReview', 'PROPOSAL_SOURCE',
   'COACH_WINDOW_DAYS', 'RIDE_FIELDS', 'MUSCLE_FIELDS', 'COACH_DATA_ALLOWLIST', 'COACH_ALSO_SEES',
-  'STATE_POLL_MS',
+  'STATE_POLL_MS', '_bodycompTried', '_bodycompLoading', '_bodycompError',
 ];
 
 test('init() exists', () => { assert.ok(initAt > 0); });
