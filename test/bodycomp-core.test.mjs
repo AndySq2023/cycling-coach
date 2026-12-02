@@ -76,6 +76,22 @@ test('buildBodyCompFromValues: sorts by month, trends use period end, change spa
   assert.equal(out.missing_months.length, 11);
 });
 
+test('buildBodyCompFromValues: two rows for one month → the later row wins, one trend point', () => {
+  const out = buildBodyCompFromValues({
+    monthly: [
+      HEADER,
+      ['2026-10', 'oct.png', 600, 100.6, 99.5],
+      ['2026-11', 'half-nov.png', 620, 99.5, 100.2],
+      ['2026-11', 'full-nov.png', 628, 99.5, 99.8],
+    ],
+    total: [],
+  });
+  assert.equal(out.reports.length, 2);
+  assert.deepEqual(out.trend.map(p => p.month), ['2026-10', '2026-11']);
+  assert.equal(out.reports[1].source_file, 'full-nov.png');
+  assert.equal(out.latest.weight_kg, 99.8);
+});
+
 test('buildBodyCompFromValues: an empty Sheet is an { error }, not a crash', () => {
   assert.ok(buildBodyCompFromValues({ monthly: [HEADER], total: [] }).error);
 });

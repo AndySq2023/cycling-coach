@@ -158,8 +158,13 @@ export function missingMonths(reports) {
 const round1 = n => (n == null ? null : Math.round(n * 10) / 10);
 
 export function buildBodyCompFromValues({ monthly, total }) {
-  const reports = parseRows(monthly)
-    .filter(r => monthIndex(r.month) != null)
+  // One report per month. A month can have two rows (a part-month report, then the
+  // full-month one), and the sync only ever appends, so the LATER row in the Sheet wins.
+  const byMonth = new Map();
+  for (const r of parseRows(monthly)) {
+    if (monthIndex(r.month) != null) byMonth.set(r.month, r);
+  }
+  const reports = [...byMonth.values()]
     .sort((a, b) => monthIndex(a.month) - monthIndex(b.month));
   if (!reports.length) return { error: 'The body composition Sheet has no monthly rows yet.' };
 
