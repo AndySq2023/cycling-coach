@@ -77,6 +77,10 @@ The coach picks the two session days itself (rules in `buildSystemPrompt()`): no
 
 The three category buttons (`selectBandCategory()`) are a separate, older path: a standalone prompt with no athlete context, so it can only produce a generic session. It gets the kit constraints injected so its output is at least always performable, but the chat route is the one with the full picture.
 
+## Body tab
+
+`renderBody()` draws design E from `design/body-tab/Split.dc.html` out of `athleteData.bodycomp`: 1 · the year (weight/fat/muscle sparklines, end of each report, missing months shaded), 2 · the latest report vs the previous one (fat and muscle cards, the muscle-per-kg-fat gauge, every metric as % change coloured toward/against the goal), 3 · into the plan (what the coach reads, the muscle rule, and the real `pendingProposal` card when there is one). The muscle numbers come from the same `bodyCompReading()` the prompt uses. Hosted-only data, so locally the tab shows an empty state.
+
 ## Coach proposals (how the coach changes the plan)
 
 **The coach never changes the plan or the resistance library directly.** It proposes; a validator checks; Andy approves; every apply is undoable. Prompt wording is not the safety mechanism — `shared/proposal-core.js` (pure, `globalThis.ProposalCore`, tested in `test/proposal-core.test.mjs`) is.
@@ -97,7 +101,7 @@ The coach emits a fenced block:
 5. `applyPendingProposal()` re-checks staleness at apply time (stale changes are never applied), pushes a snapshot of plan + resistance library (`pushSnapshot()`, last 10, `cyclingCoachSnapshots` + `coach_state.snapshots`), applies via `applyChanges()`, and logs a `(app) ✅` note into `conversationHistory`. **Undo last coach change** (`undoLastCoachChange()`) pops the newest snapshot.
 6. Dismissed changes — the whole card, or the ones left unticked on apply — are recorded (`recordDismissals()`: type + target + after, last 30) and fed into the prompt's DISMISSED PROPOSALS section with "don't propose this again without new evidence". A re-proposal that `matchesDismissal()` is flagged on the card.
 
-**Quiet reviews:** `adaptPlan()` and the briefing may return `{"nochange":true,"reading":"…"}` (`parseNoChange()`). That shows one status line (`coachStatusHtml()`), no card. A body-weight or body-comp trend moving against the goal is a note, not a plan change. This is the rule any future push alert should follow too.
+**Quiet reviews:** `adaptPlan()` and the briefing may return `{"nochange":true,"reading":"…"}` (`parseNoChange()`). That shows one status line (`coachStatusHtml()`), no card. A body-weight or body-comp trend moving against the goal is a note, not a plan change. This is the rule any future push alert should follow too. **One exception, muscle only:** `bodyCompReading()` compares skeletal muscle lost per kg of fat lost in the latest Hume report (vs the report before it) with the same ratio since the first report; worse than that → `buildBodyCompText()` marks the MUSCLE RULE as TRIGGERED and the coach may propose a strength change. Needs ≥0.3 kg of fat lost for a ratio. Pinned in `test/bodycomp-prompt.test.mjs`.
 
 Other fenced blocks are unchanged and still act directly, stripped from the reply in `sendMessage()`: `coach_notes` (long-term memory) · `home_set` (home location) · `route_request` (plan a real route). The morning briefing strips `home_set`/`route_request` instead of executing them. `applyScheduleSet()`/`applyScheduleUpdates()` still exist but no coach path calls them.
 

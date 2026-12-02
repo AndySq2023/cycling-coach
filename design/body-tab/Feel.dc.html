@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Body tab, another direction</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Mono:wght@400;500&family=Inter:wght@600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F5F3EC}
+</style>
+</helmet>
+<div style="background: #F5F3EC; color: #1a1812; font-family: 'Space Grotesk', sans-serif; min-height: 2700px">
+
+<header style="background: #16140F; color: #F5F3EC; padding: 14px 20px; display: flex; align-items: center; gap: 12px">
+<div style="width: 32px; height: 32px; border-radius: 50%; background: #2E5BD8; flex-shrink: 0"></div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 17px">Coach</div>
+<div style="font-size: 12px; color: #b9b3a3">WHOOP · Strava · Hume</div>
+</div>
+</header>
+
+<nav aria-label="Tabs" style="background: #ffffff; border-bottom: 1px solid #e6e0d3; padding: 0 12px; display: flex; gap: 4px; overflow-x: auto">
+<button style="flex: 0 0 auto; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 16px 2px 14px; margin: 0 8px; border: none; border-bottom: 2px solid transparent; background: none; color: #6b6557">Today</button>
+<button style="flex: 0 0 auto; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 16px 2px 14px; margin: 0 8px; border: none; border-bottom: 2px solid transparent; background: none; color: #6b6557">Insights</button>
+<button style="flex: 0 0 auto; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 16px 2px 14px; margin: 0 8px; border: none; border-bottom: 2px solid transparent; background: none; color: #6b6557">Chat</button>
+<button style="flex: 0 0 auto; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 16px 2px 14px; margin: 0 8px; border: none; border-bottom: 2px solid transparent; background: none; color: #6b6557">Training</button>
+<button style="flex: 0 0 auto; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 16px 2px 14px; margin: 0 8px; border: none; border-bottom: 2px solid transparent; background: none; color: #6b6557">Routes</button>
+<button style="flex: 0 0 auto; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 16px 2px 14px; margin: 0 8px; border: none; border-bottom: 2px solid transparent; background: none; color: #6b6557">Strength</button>
+<button aria-current="page" style="flex: 0 0 auto; font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; padding: 16px 2px 14px; margin: 0 8px; border: none; border-bottom: 2px solid #2E5BD8; background: none; color: #1a1812">Body</button>
+</nav>
+
+<main style="max-width: 1180px; margin: 0 auto; padding: 36px clamp(16px, 4vw, 40px) 56px; display: flex; flex-direction: column; gap: 20px">
+
+<!-- 1 · Kilogram grid -->
+<section style="background: #16140F; color: #F5F3EC; border-radius: 20px; padding: 36px; display: flex; flex-wrap: wrap; gap: 40px; align-items: center">
+<div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 18px">
+<div style="font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #b9b3a3">Body · One square, one kilogram</div>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: clamp(34px, 4.4vw, 54px); line-height: 1.02; letter-spacing: -0.02em">Each square is 1 kg. The faded ones are what you have lost.</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.55; color: #b9b3a3; max-width: 440px">127 kg in November 2025, 99 kg now. 17 of the 28 kg lost were fat.</p>
+<div style="display: grid; grid-template-columns: auto 1fr auto; gap: 10px 14px; align-items: center; font-size: 14px; max-width: 380px; margin-top: 6px">
+<span style="width: 16px; height: 16px; border-radius: 4px; background: #E0892B"></span><span>Fat</span><span style="font-family: 'DM Mono', monospace">36 → 19 kg</span>
+<span style="width: 16px; height: 16px; border-radius: 4px; background: #6f93f2"></span><span>Lean</span><span style="font-family: 'DM Mono', monospace">84 → 76 kg</span>
+<span style="width: 16px; height: 16px; border-radius: 4px; background: #8a8474"></span><span>Not classed by Hume</span><span style="font-family: 'DM Mono', monospace">7 → 4 kg</span>
+<span style="width: 16px; height: 16px; border-radius: 4px; border: 1.5px dashed #6b6557; box-sizing: border-box"></span><span style="color: #b9b3a3">Lost this year</span><span style="font-family: 'DM Mono', monospace; color: #b9b3a3">28 kg</span>
+</div>
+<div style="font-size: 12px; color: #8a8474">Rounded to whole kilograms, so 28 here is 27.3 on the scale.</div>
+</div>
+<div style="flex: 0 0 auto; display: flex; flex-direction: column-reverse; gap: 4px; width: 356px">
+<div style="display: flex; height: 32px"><div style="width: 360px; background: repeating-linear-gradient(90deg, #6f93f2 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 360px; background: repeating-linear-gradient(90deg, #6f93f2 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 360px; background: repeating-linear-gradient(90deg, #6f93f2 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 360px; background: repeating-linear-gradient(90deg, #6f93f2 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 360px; background: repeating-linear-gradient(90deg, #6f93f2 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 360px; background: repeating-linear-gradient(90deg, #6f93f2 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 360px; background: repeating-linear-gradient(90deg, #6f93f2 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 216px; background: repeating-linear-gradient(90deg, #6f93f2 0 32px, transparent 32px 36px)"></div><div style="width: 144px; background: repeating-linear-gradient(90deg, #E0892B 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 360px; background: repeating-linear-gradient(90deg, #E0892B 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 180px; background: repeating-linear-gradient(90deg, #E0892B 0 32px, transparent 32px 36px)"></div><div style="width: 144px; background: repeating-linear-gradient(90deg, #8a8474 0 32px, transparent 32px 36px)"></div><div style="width: 36px; background: repeating-linear-gradient(90deg, rgba(224,137,43,0.22) 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 360px; background: repeating-linear-gradient(90deg, rgba(224,137,43,0.22) 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 216px; background: repeating-linear-gradient(90deg, rgba(224,137,43,0.22) 0 32px, transparent 32px 36px)"></div><div style="width: 144px; background: repeating-linear-gradient(90deg, rgba(111,147,242,0.22) 0 32px, transparent 32px 36px)"></div></div>
+<div style="display: flex; height: 32px"><div style="width: 144px; background: repeating-linear-gradient(90deg, rgba(111,147,242,0.22) 0 32px, transparent 32px 36px)"></div><div style="width: 108px; background: repeating-linear-gradient(90deg, rgba(138,132,116,0.25) 0 32px, transparent 32px 36px)"></div></div>
+</div>
+</section>
+
+<!-- 2 · The climb -->
+<section style="background: #ffffff; border: 1px solid #e6e0d3; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 620px">
+<div style="font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #6b6557">What 27 kg is worth on a climb</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.08; letter-spacing: -0.01em">At the same power, you would now climb Alpe d'Huez about 21 minutes faster.</h2>
+</div>
+<div style="display: flex; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #6b6557">Nov 2025 · 126.8 kg</span><span style="font-family: 'DM Mono', monospace; font-size: 30px; color: #6b6557">1:49</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #2E5BD8; font-weight: 600">Now · 99.5 kg</span><span style="font-family: 'DM Mono', monospace; font-size: 30px; color: #2E5BD8; font-weight: 500">1:28</span></div>
+</div>
+</div>
+<div style="position: relative">
+<svg viewBox="0 0 1000 320" style="width: 100%; height: auto; display: block" role="img" aria-label="Climb profile with two riders. When today's rider reaches the summit, last year's rider is 2.7 km behind and about 220 m lower.">
+<defs><linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5BD8" stop-opacity="0.16"/><stop offset="1" stop-color="#2E5BD8" stop-opacity="0"/></linearGradient></defs>
+<path d="M20 290 L980 50 L980 300 L20 300 Z" fill="url(#hill)"/>
+<path d="M20 290 L980 50" stroke="#1a1812" stroke-width="2.5" fill="none"/>
+<path d="M20 300 L980 300" stroke="#e6e0d3" stroke-width="1"/>
+<path d="M793.8 96.6 L980 50" stroke="#E0892B" stroke-width="6" stroke-linecap="round" opacity="0.35"/>
+<circle cx="980" cy="50" r="11" fill="#2E5BD8" stroke="#fff" stroke-width="3"/>
+<circle cx="793.8" cy="96.6" r="11" fill="#6b6557" stroke="#fff" stroke-width="3"/>
+<path d="M980 50 L980 18" stroke="#1a1812" stroke-width="1.5"/>
+<path d="M980 18 L956 24 L980 30 Z" fill="#1a1812"/>
+<text x="964" y="84" text-anchor="end" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="600" fill="#2E5BD8">You, summit · 1:28</text>
+<text x="793.8" y="132" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="600" fill="#6b6557">Last year's you</text>
+<text x="793.8" y="152" text-anchor="middle" font-family="DM Mono, monospace" font-size="14" fill="#6b6557">2.7 km to go · ~220 m below</text>
+<text x="20" y="278" font-family="DM Mono, monospace" font-size="13" fill="#6b6557">Bourg d'Oisans</text>
+<text x="20" y="318" font-family="DM Mono, monospace" font-size="12" fill="#8a8474">0 km</text>
+<text x="980" y="318" text-anchor="end" font-family="DM Mono, monospace" font-size="12" fill="#8a8474">13.8 km · +1,071 m</text>
+</svg>
+</div>
+<div style="font-size: 13px; color: #6b6557; line-height: 1.5">Same 250 W both times (your FTP isn't in the app yet), a 9 kg bike, no wind, and the climb treated as a steady 8.1%. The real Alpe has steeper ramps, which would widen the gap.</div>
+</section>
+
+<!-- 3 · Composition area -->
+<section style="background: #ffffff; border: 1px solid #e6e0d3; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+<div style="font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #6b6557">The whole body, month by month</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.08; letter-spacing: -0.01em">Fat mass has halved. Lean mass is down 8 kg.</h2>
+</div>
+<div style="display: flex; gap: 14px">
+<div style="position: relative; width: 52px; height: 340px; flex-shrink: 0; font-family: 'DM Mono', monospace; font-size: 12px; color: #8a8474">
+<span style="position: absolute; right: 0; top: 0; transform: translateY(-50%)">130</span>
+<span style="position: absolute; right: 0; top: 23.08%; transform: translateY(-50%)">100</span>
+<span style="position: absolute; right: 0; top: 46.15%; transform: translateY(-50%)">70</span>
+<span style="position: absolute; right: 0; top: 69.23%; transform: translateY(-50%)">40</span>
+<span style="position: absolute; right: 0; bottom: 0; transform: translateY(50%)">0 kg</span>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0">
+<div style="position: relative; height: 340px">
+<svg viewBox="0 0 1000 300" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" role="img" aria-label="Stacked area of lean mass, fat mass and unclassed mass from November 2025 to November 2026. Total falls from 126.8 to 99.5 kg; fat from 36.4 to 18.8; lean from 84.3 to 76.3.">
+<path d="M0 69.2 H1000 M0 138.5 H1000 M0 207.7 H1000" stroke="#efe9dc" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<path d="M0.0 105.5 L76.9 106.2 L153.8 107.5 L230.8 109.4 L307.7 111.9 L384.6 114.9 L461.5 116.8 L538.5 116.1 L615.4 119.5 L692.3 121.4 L769.2 122.5 L846.2 122.5 L1000.0 123.9 L1000.0 300.0 L0.0 300.0 Z" fill="#2E5BD8" opacity="0.85"/>
+<path d="M0.0 21.5 L76.9 31.8 L153.8 34.6 L230.8 38.1 L307.7 46.2 L384.6 54.2 L461.5 60.5 L538.5 63.2 L615.4 68.3 L692.3 71.1 L769.2 73.6 L846.2 75.2 L1000.0 80.5 L1000.0 123.9 L846.2 122.5 L769.2 122.5 L692.3 121.4 L615.4 119.5 L538.5 116.1 L461.5 116.8 L384.6 114.9 L307.7 111.9 L230.8 109.4 L153.8 107.5 L76.9 106.2 L0.0 105.5 Z" fill="#E0892B"/>
+<path d="M0.0 7.4 L76.9 18.0 L153.8 19.6 L230.8 27.2 L307.7 34.8 L384.6 43.6 L461.5 52.4 L538.5 51.9 L615.4 62.5 L692.3 62.8 L769.2 65.5 L846.2 67.8 L1000.0 70.4 L1000.0 80.5 L846.2 75.2 L769.2 73.6 L692.3 71.1 L615.4 68.3 L538.5 63.2 L461.5 60.5 L384.6 54.2 L307.7 46.2 L230.8 38.1 L153.8 34.6 L76.9 31.8 L0.0 21.5 Z" fill="#d9d3c4"/>
+<path d="M0.0 7.4 L76.9 18.0 L153.8 19.6 L230.8 27.2 L307.7 34.8 L384.6 43.6 L461.5 52.4 L538.5 51.9 L615.4 62.5 L692.3 62.8 L769.2 65.5 L846.2 67.8 L1000.0 70.4" stroke="#1a1812" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>
+<rect x="884.6" y="0" width="76.9" height="300" fill="#ffffff" opacity="0.55"/>
+<path d="M923 0 V300" stroke="#b9b3a3" stroke-width="1" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+</svg>
+<span style="position: absolute; left: 1%; top: -20px; font-family: 'DM Mono', monospace; font-size: 12px; color: #1a1812">126.8 kg</span>
+<span style="position: absolute; right: 1%; top: 17%; font-family: 'DM Mono', monospace; font-size: 12px; color: #1a1812">99.5 kg</span>
+<span style="position: absolute; left: 2%; top: 22%; font-size: 14px; font-weight: 600; color: #ffffff">Fat · 36.4 kg</span>
+<span style="position: absolute; right: 2%; top: 32%; font-size: 14px; font-weight: 600; color: #ffffff">18.8 kg</span>
+<span style="position: absolute; left: 2%; top: 60%; font-size: 14px; font-weight: 600; color: #ffffff">Lean · 84.3 kg</span>
+<span style="position: absolute; right: 2%; top: 60%; font-size: 14px; font-weight: 600; color: #ffffff">76.3 kg</span>
+<span style="position: absolute; left: 92.3%; top: 2%; transform: translateX(-50%); font-size: 11px; color: #6b6557; background: #fff; padding: 1px 4px; border-radius: 4px">no Oct</span>
+</div>
+<div style="position: relative; height: 18px; font-family: 'DM Mono', monospace; font-size: 12px; color: #6b6557">
+<span style="position: absolute; left: 0">Nov 25</span>
+<span style="position: absolute; left: 23.08%; transform: translateX(-50%)">Feb</span>
+<span style="position: absolute; left: 46.15%; transform: translateX(-50%)">May</span>
+<span style="position: absolute; left: 69.23%; transform: translateX(-50%)">Aug</span>
+<span style="position: absolute; right: 0">Nov 26</span>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; color: #6b6557">Pale band: weight Hume doesn't assign to fat or lean. Values are the end of each report; the first point is the November 2025 start.</div>
+</section>
+
+<!-- 4 · Body fat bands + 5 · Records -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px">
+
+<section style="background: #ffffff; border: 1px solid #e6e0d3; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #6b6557">Body fat · where it sits</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1">Body fat is 18.9%, 1.9 points above the fitness range.</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="position: relative; height: 54px">
+<div style="position: absolute; left: 0; right: 0; top: 18px; height: 18px; display: flex; border-radius: 9px; overflow: hidden">
+<div style="width: 28.57%; background: #cfe3d6"></div>
+<div style="width: 14.29%; background: #e3eddf"></div>
+<div style="width: 25%; background: #f3ead6"></div>
+<div style="width: 32.14%; background: #f4dcc4"></div>
+</div>
+<div style="position: absolute; left: 84.64%; top: 6px; width: 3px; height: 42px; background: #8a8474; border-radius: 2px; transform: translateX(-50%)"></div>
+<div style="position: absolute; left: 49.64%; top: 0; width: 4px; height: 54px; background: #2E5BD8; border-radius: 2px; transform: translateX(-50%)"></div>
+<div style="position: absolute; left: 49.64%; right: 15.36%; top: 26px; height: 2px; background: #2E5BD8; opacity: 0.4"></div>
+</div>
+<div style="position: relative; height: 40px; font-size: 12px">
+<span style="position: absolute; left: 49.64%; transform: translateX(-50%); text-align: center; color: #2E5BD8; font-weight: 600; line-height: 1.3">Now<br><span style="font-family: 'DM Mono', monospace">18.9%</span></span>
+<span style="position: absolute; left: 84.64%; transform: translateX(-50%); text-align: center; color: #6b6557; line-height: 1.3">Nov 25<br><span style="font-family: 'DM Mono', monospace">28.7%</span></span>
+</div>
+<div style="display: grid; grid-template-columns: 28.57% 14.29% 25% 32.14%; font-size: 12px; color: #6b6557; text-align: center">
+<span>Athlete<br><span style="font-family: 'DM Mono', monospace">6–13%</span></span>
+<span>Fitness<br><span style="font-family: 'DM Mono', monospace">14–17</span></span>
+<span>Average<br><span style="font-family: 'DM Mono', monospace">18–24</span></span>
+<span>Above<br><span style="font-family: 'DM Mono', monospace">25+</span></span>
+</div>
+</div>
+<div style="background: #f4f0e7; border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.5">About <b>2.3 kg</b> more fat off, with lean mass held, reaches 17%.</div>
+<div style="font-size: 12px; color: #8a8474">Bands: American Council on Exercise ranges for men. Scale runs 5–33%.</div>
+</section>
+
+<section style="background: #ffffff; border: 1px solid #e6e0d3; border-radius: 20px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #6b6557">Personal bests</div>
+<h2 style="margin: 0; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1">Three new lows in the November report. Visceral fat matched its best.</h2>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+<div style="background: #16140F; color: #F5F3EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #b9b3a3">Lowest weight</span><span style="font-family: 'DM Mono', monospace; font-size: 26px">99.5 kg</span><span style="font-size: 12px; color: #6f93f2">New · Nov 2026</span></div>
+<div style="background: #16140F; color: #F5F3EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #b9b3a3">Lowest body fat</span><span style="font-family: 'DM Mono', monospace; font-size: 26px">18.9%</span><span style="font-size: 12px; color: #6f93f2">New · Nov 2026</span></div>
+<div style="background: #16140F; color: #F5F3EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #b9b3a3">Lowest fat mass</span><span style="font-family: 'DM Mono', monospace; font-size: 26px">18.8 kg</span><span style="font-size: 12px; color: #6f93f2">New · Nov 2026</span></div>
+<div style="background: #16140F; color: #F5F3EC; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #b9b3a3">Lowest visceral</span><span style="font-family: 'DM Mono', monospace; font-size: 26px">7</span><span style="font-size: 12px; color: #6f93f2">Equalled · Nov 2026</span></div>
+<div style="background: #f4f0e7; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #6b6557">Biggest single report</span><span style="font-family: 'DM Mono', monospace; font-size: 26px">−4.6 kg</span><span style="font-size: 12px; color: #6b6557">Nov 2025 and Jun 2026</span></div>
+<div style="background: #f4f0e7; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: #6b6557">Longest run of drops</span><span style="font-family: 'DM Mono', monospace; font-size: 26px">6 reports</span><span style="font-size: 12px; color: #6b6557">Nov 2025 to Apr 2026</span></div>
+</div>
+</section>
+
+</div>
+
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2700}}'>class Component extends DCLogic { renderVals(){return {};} }</script>
+</body>
+</html>
