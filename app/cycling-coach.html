@@ -1443,6 +1443,14 @@
   .bd-prop { background:var(--surface); color:var(--text); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; }
   .bd-prop .proposal-card { margin:0; border:none; padding:0; box-shadow:none; }
   .bd-btn { min-height:48px; border-radius:12px; border:none; background:var(--accent); color:#fff; font:600 15px 'Space Grotesk',sans-serif; padding:0 20px; cursor:pointer; }
+  .bd-heat-scroll { overflow-x:auto; --heat-label:150px; }
+  .bd-heat { display:grid; gap:3px; align-items:stretch; font-family:'DM Mono',monospace; font-size:12px; text-align:center; min-width:min-content; }
+  .bd-heat > span { padding:10px 0; color:var(--text); }
+  .bd-heat .mo { padding:0 0 4px; color:var(--text-mid); font-size:11px; }
+  .bd-heat .mo.gap { color:var(--text-muted); }
+  .bd-heat .nm { position:sticky; left:0; z-index:1; background:var(--surface); text-align:left; font-family:'Space Grotesk',sans-serif; font-size:13px; padding-right:10px; display:flex; align-items:center; }
+  .bd-heat .gap { background:repeating-linear-gradient(135deg,#f4f0e7 0 4px,transparent 4px 8px); }
+  .bd-heat .none { color:var(--text-muted); }
   .bd-empty { max-width:560px; margin:48px auto; text-align:center; color:var(--text-mid); display:flex; flex-direction:column; gap:10px; }
   @media (max-width: 720px) {
     .bd-card { padding:20px; }
@@ -1456,6 +1464,7 @@
     .bd-metrics .row .chg { white-space:nowrap; }
     .bd-metrics .row.hdr > :nth-child(3) { display:none !important; }
     .bd-big b { font-size:36px; }
+    .bd-heat-scroll { --heat-label:112px; }
   }
   .chart-grid { display:grid; grid-template-columns:1fr; gap:16px; max-width:860px; margin:0 auto; }
   .chart-card svg { width:100%; height:auto; display:block; margin-top:6px; }
@@ -3910,6 +3919,41 @@ function bodySpark(bc, key, color, label) {
   </svg>`;
 }
 
+// Experiment C graph 6: how much each metric moved WITHIN each report (end − start).
+// Pure, so it's pinned in test/bodycomp-heatmap.test.mjs. One column per calendar month
+// from the first report to the latest; a month with no report is a gap column. Shade is
+// the move's size relative to that row's biggest move, so a small metric (visceral index)
+// and a big one (BMR) are each readable on their own scale.
+const BODY_HEAT_METRICS = [
+  ['weight_kg', 'Weight', 1], ['body_fat_mass_kg', 'Fat mass', 1], ['subcutaneous_fat_kg', 'Subcutaneous fat', 1],
+  ['visceral_fat_index', 'Visceral index', 0], ['skeletal_muscle_mass_kg', 'Skeletal muscle', 1], ['lean_mass_kg', 'Lean mass', 1],
+  ['body_water_pct', 'Body water %', 1], ['bmr_kcal', 'BMR, kcal', 0], ['body_cell_mass_kg', 'Body cell mass', 1],
+];
+function bodyHeatmap(reports, metrics) {
+  const idx = ym => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? +m[1] * 12 + (+m[2] - 1) : null; };
+  const reps = (reports || []).filter(r => idx(r.month) != null).sort((a, b) => idx(a.month) - idx(b.month));
+  if (!reps.length) return { columns: [], rows: [] };
+  const byIdx = new Map(reps.map(r => [idx(r.month), r]));
+  const i0 = idx(reps[0].month), iN = idx(reps[reps.length - 1].month);
+  const columns = [];
+  for (let i = i0; i <= iN; i++) {
+    columns.push({ month: `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, '0')}`, gap: !byIdx.has(i) });
+  }
+  const rows = [];
+  for (const [key, name, dp] of metrics) {
+    const f = 10 ** dp;
+    const deltas = columns.map(c => {
+      if (c.gap) return null;
+      const v = byIdx.get(idx(c.month)).metrics?.[key];
+      return v && v.start != null && v.end != null ? Math.round((v.end - v.start) * f) / f : null;
+    });
+    if (deltas.every(d => d == null)) continue;
+    const max = Math.max(0, ...deltas.map(d => (d == null ? 0 : Math.abs(d))));
+    rows.push({ key, name, dp, cells: deltas.map(d => ({ delta: d, shade: d == null || max === 0 ? 0 : Math.abs(d) / max })) });
+  }
+  return { columns, rows };
+}
+
 function renderBody() {
   const el = document.getElementById('bodyContent');
   if (!el) return;
@@ -4141,7 +4185,41 @@ function renderBody() {
     </section>`;
   }
 
-  el.innerHTML = `<div class="bd-wrap">${year}${report}${plan}</div>`;
+  // ── EVERY METRIC, EVERY REPORT (experiment C, graph 6) ──
+  let heat = '';
+  const hm = bodyHeatmap(reps, BODY_HEAT_METRICS);
+  if (hm.rows.length && hm.columns.length > 1) {
+    const cols = hm.columns.length;
+    const head = hm.columns.map((c, i) => `<span class="mo${c.gap ? ' gap' : ''}">${bodyMonthName(c.month, i === 0 || c.month.endsWith('-01'))}</span>`).join('');
+    const cell = (c, col, dp) => {
+      if (col.gap) return '<span class="gap" aria-hidden="true"></span>';
+      if (c.delta == null) return '<span class="none">—</span>';
+      const a = (0.12 + c.shade * 0.78).toFixed(2);
+      const bg = c.delta < 0 ? `rgba(224,137,43,${a})` : c.delta > 0 ? `rgba(46,91,216,${(a * 0.55).toFixed(2)})` : '#faf8f2';
+      return `<span style="background:${bg}">${bodySigned(c.delta, dp)}</span>`;
+    };
+    const body = hm.rows.map(r => `<span class="nm">${esc(r.name)}</span>${r.cells.map((c, i) => cell(c, hm.columns[i], r.dp)).join('')}`).join('');
+    const gaps = hm.columns.filter(c => c.gap).map(c => bodyMonthName(c.month, true));
+    heat = `
+    <section class="bd-card" aria-labelledby="bdHeat">
+      <div class="bd-head"><div>
+        <div class="bd-kicker">Every metric, every report</div>
+        <h2 class="bd-h2" id="bdHeat">How much each metric moved within each report.</h2>
+      </div></div>
+      <div class="bd-heat-scroll" role="region" aria-label="Change within each report, by metric" tabindex="0">
+        <div class="bd-heat" style="grid-template-columns:var(--heat-label) repeat(${cols}, minmax(52px, 1fr))">
+          <span class="nm"></span>${head}${body}
+        </div>
+      </div>
+      <div class="bd-legend" style="padding-top:0">
+        <span><i style="background:var(--warn)"></i>Fell during the report</span>
+        <span><i style="background:var(--accent)"></i>Rose during the report</span>
+        <span>Numbers are end minus start. Shade is size relative to that row's biggest move.${gaps.length ? ` No report for ${gaps.join(', ')}.` : ''}</span>
+      </div>
+    </section>`;
+  }
+
+  el.innerHTML = `<div class="bd-wrap">${year}${report}${heat}${plan}</div>`;
 }
 
 function askCoachAboutMuscle() {
