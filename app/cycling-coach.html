@@ -1451,6 +1451,11 @@
   .bd-heat .nm { position:sticky; left:0; z-index:1; background:var(--surface); text-align:left; font-family:'Space Grotesk',sans-serif; font-size:13px; padding-right:10px; display:flex; align-items:center; }
   .bd-heat .gap { background:repeating-linear-gradient(135deg,#f4f0e7 0 4px,transparent 4px 8px); }
   .bd-heat .none { color:var(--text-muted); }
+  .bd-heat .tot, .bd-heat .tot-h { position:sticky; right:0; z-index:1; box-shadow:-8px 0 0 var(--surface); }
+  .bd-heat .tot { margin-left:8px; font-weight:600; background:var(--surface2); border-left:3px solid #d9d3c4; }
+  .bd-heat .tot.fell { color:#b8681a; border-left-color:var(--warn); }
+  .bd-heat .tot.rose { color:var(--accent-dim); border-left-color:var(--accent); }
+  .bd-heat .tot-h { margin-left:8px; color:var(--text); font-weight:500; background:var(--surface); }
   .bd-empty { max-width:560px; margin:48px auto; text-align:center; color:var(--text-mid); display:flex; flex-direction:column; gap:10px; }
   @media (max-width: 720px) {
     .bd-card { padding:20px; }
@@ -3949,7 +3954,14 @@ function bodyHeatmap(reports, metrics) {
     });
     if (deltas.every(d => d == null)) continue;
     const max = Math.max(0, ...deltas.map(d => (d == null ? 0 : Math.abs(d))));
-    rows.push({ key, name, dp, cells: deltas.map(d => ({ delta: d, shade: d == null || max === 0 ? 0 : Math.abs(d) / max })) });
+    // Total: first report's start (else its end) → latest report's end, the same span as
+    // change_since_first. Not the sum of the cells: a report's start often isn't the
+    // previous report's end, so summing would miss the moves between reports.
+    const first = reps.find(r => r.metrics?.[key]?.start != null || r.metrics?.[key]?.end != null)?.metrics[key];
+    const last = [...reps].reverse().find(r => r.metrics?.[key]?.end != null)?.metrics[key];
+    const a = first ? (first.start ?? first.end) : null, b = last ? last.end : null;
+    const total = a != null && b != null ? Math.round((b - a) * f) / f : null;
+    rows.push({ key, name, dp, total, cells: deltas.map(d => ({ delta: d, shade: d == null || max === 0 ? 0 : Math.abs(d) / max })) });
   }
   return { columns, rows };
 }
@@ -4198,7 +4210,12 @@ function renderBody() {
       const bg = c.delta < 0 ? `rgba(224,137,43,${a})` : c.delta > 0 ? `rgba(46,91,216,${(a * 0.55).toFixed(2)})` : '#faf8f2';
       return `<span style="background:${bg}">${bodySigned(c.delta, dp)}</span>`;
     };
-    const body = hm.rows.map(r => `<span class="nm">${esc(r.name)}</span>${r.cells.map((c, i) => cell(c, hm.columns[i], r.dp)).join('')}`).join('');
+    const totalCell = r => {
+      if (r.total == null) return '<span class="tot none">—</span>';
+      const cls = r.total < 0 ? ' fell' : r.total > 0 ? ' rose' : '';
+      return `<span class="tot${cls}">${bodySigned(r.total, r.dp)}</span>`;
+    };
+    const body = hm.rows.map(r => `<span class="nm">${esc(r.name)}</span>${r.cells.map((c, i) => cell(c, hm.columns[i], r.dp)).join('')}${totalCell(r)}`).join('');
     const gaps = hm.columns.filter(c => c.gap).map(c => bodyMonthName(c.month, true));
     heat = `
     <section class="bd-card" aria-labelledby="bdHeat">
@@ -4207,14 +4224,14 @@ function renderBody() {
         <h2 class="bd-h2" id="bdHeat">How much each metric moved within each report.</h2>
       </div></div>
       <div class="bd-heat-scroll" role="region" aria-label="Change within each report, by metric" tabindex="0">
-        <div class="bd-heat" style="grid-template-columns:var(--heat-label) repeat(${cols}, minmax(52px, 1fr))">
-          <span class="nm"></span>${head}${body}
+        <div class="bd-heat" style="grid-template-columns:var(--heat-label) repeat(${cols}, minmax(52px, 1fr)) minmax(64px, 1.2fr)">
+          <span class="nm"></span>${head}<span class="mo tot-h">Total</span>${body}
         </div>
       </div>
       <div class="bd-legend" style="padding-top:0">
         <span><i style="background:var(--warn)"></i>Fell during the report</span>
         <span><i style="background:var(--accent)"></i>Rose during the report</span>
-        <span>Numbers are end minus start. Shade is size relative to that row's biggest move.${gaps.length ? ` No report for ${gaps.join(', ')}.` : ''}</span>
+        <span>Numbers are end minus start. Shade is size relative to that row's biggest move. Total runs from the start of ${bodyMonthName(hm.columns[0].month, true)} to the end of ${bodyMonthName(hm.columns[hm.columns.length - 1].month, true)}.${gaps.length ? ` No report for ${gaps.join(', ')}.` : ''}</span>
       </div>
     </section>`;
   }

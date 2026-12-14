@@ -50,3 +50,19 @@ test('a report missing one side of a metric gives a blank cell, not a zero', () 
   assert.equal(weight.cells[1].delta, null);
   assert.equal(weight.cells[1].shade, 0);
 });
+
+test('total runs from the first report start to the latest end, not the sum of the cells', () => {
+  // Reports that don't join up: Dec ends 121.5, Jan starts 124.2.
+  const hm = bodyHeatmap([rep('2025-11', [126.8, 122.2], [17, 15]), rep('2025-12', [121.3, 121.5], [15, 15]), rep('2026-01', [124.2, 118.2], [15, 14])], METRICS);
+  const weight = hm.rows.find(r => r.key === 'weight_kg');
+  assert.equal(weight.total, -8.6);
+  assert.notEqual(weight.total, weight.cells.reduce((s, c) => s + c.delta, 0));
+  assert.equal(hm.rows.find(r => r.key === 'visceral_fat_index').total, -3);
+});
+
+test('total falls back to the first end, and skips a latest report without the metric', () => {
+  const a = rep('2026-01', [124.2, 118.2], [15, 14]); a.metrics.weight_kg.start = null;
+  const c = rep('2026-03', [113.6, 111.1], [13, 12]); delete c.metrics.weight_kg;
+  const hm = bodyHeatmap([a, rep('2026-02', [119.9, 114.9], [14, 13]), c], METRICS);
+  assert.equal(hm.rows.find(r => r.key === 'weight_kg').total, -3.3);
+});
