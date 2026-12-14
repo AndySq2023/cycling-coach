@@ -79,7 +79,7 @@ The three category buttons (`selectBandCategory()`) are a separate, older path: 
 
 ## Body tab
 
-`renderBody()` draws design E from `design/body-tab/Split.dc.html` out of `athleteData.bodycomp`: 1 · the year (weight/fat/muscle sparklines, end of each report, missing months shaded), 2 · the latest report vs the previous one (fat and muscle cards, the muscle-per-kg-fat gauge, every metric as % change coloured toward/against the goal), 3 · into the plan (what the coach reads, the muscle rule, and the real `pendingProposal` card when there is one). The muscle numbers come from the same `bodyCompReading()` the prompt uses. Hosted-only data, so locally the tab shows an empty state.
+`renderBody()` draws design E from `design/body-tab/Split.dc.html` out of `athleteData.bodycomp`: 1 · the year (weight/fat/muscle sparklines, end of each report, missing months shaded), 2 · the latest report vs the previous one (fat and muscle cards, the muscle-per-kg-fat gauge, every metric as % change coloured toward/against the goal), then the "every metric, every report" grid from experiment C (`bodyHeatmap()`, pure, `test/bodycomp-heatmap.test.mjs`: end − start within each report, a gap column for a missing month, shade relative to each row's biggest move, label column sticky so it scrolls on a phone), 3 · into the plan (what the coach reads, the muscle rule, and the real `pendingProposal` card when there is one). The muscle numbers come from the same `bodyCompReading()` the prompt uses. Hosted-only data, so locally the tab shows an empty state.
 
 ## Coach proposals (how the coach changes the plan)
 
