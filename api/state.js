@@ -7,6 +7,7 @@
 import { requireAuth } from './_auth.js';
 import { getState, setState } from './_state.js';
 import { repairPlanDates } from './_dates.js';
+import '../shared/day-core.js'; // attaches globalThis.DayCore
 
 // JSON size guard for the coach-proposal fields: they hold plan/library copies, so a
 // buggy client could otherwise grow the blob every device pulls.
@@ -24,7 +25,14 @@ export default async function handler(req, res) {
     }
     if (req.method === 'PUT' || req.method === 'POST') {
       const b = req.body || {};
+      // Ratings and check-ins are the athlete's own record, can't be re-fetched, and only
+      // ever accumulate — so merge with what is stored instead of replacing it. A tab on an
+      // older bundle, or one that hasn't pulled lately, then can't erase them.
+      const DC = globalThis.DayCore;
+      const stored = await getState();
       const saved = await setState({
+        feedbackLog: DC.mergeFeedbackLog(stored.feedbackLog, b.feedbackLog),
+        checkins: DC.mergeCheckins(stored.checkins, b.checkins),
         // repairPlanDates: an old app bundle can still push a wrong-year plan —
         // heal it at the door so every device pulls corrected dates.
         plan: repairPlanDates(Array.isArray(b.plan) ? b.plan : []),

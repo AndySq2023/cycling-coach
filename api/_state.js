@@ -22,6 +22,8 @@ function emptyState() {
     coachNotes: [],      // durable facts the coach remembers about the athlete
     resistance: [],      // coach-authored strength sessions (Resistance tab)
     strengthLog: [],     // [{date, name, exercises:[{name,band,sets:[{reps,rir}]}], ...}]
+    feedbackLog: [],     // [{date, type, rpe, feel, notes, ...}] — outlives the plan (shared/day-core.js)
+    checkins: [],        // [{date, legs 1-4, energy 1-4, at}] — morning check-in
     pendingProposal: null, // coach proposal awaiting approval (shared/proposal-core.js)
     snapshots: [],       // last 10 pre-apply snapshots, for "Undo last coach change"
     dismissals: [],      // last 30 dismissed changes, fed back to the coach

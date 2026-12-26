@@ -168,9 +168,20 @@
     return { weekStart: wkStart, week: thisWeek.counts, weekHard: thisWeek.hardSets, avg, ratedSets, showAverages, neglected, weeks: past };
   }
 
+  // How much of the tracked upper body has had its work this week, and what to train next:
+  // a neglected muscle first, then the least-worked, big muscles breaking ties.
+  const COVERED_SETS = 2; // same line the neglected list draws
+  const NEXT_ORDER = ['chest', 'upper back', 'lats', 'delts', 'triceps', 'biceps', 'abs', 'lower back', 'obliques', 'traps', 'forearms'];
+  function coverage(hs) {
+    const short = NEXT_ORDER.filter(m => (hs.week[m] || 0) < COVERED_SETS);
+    const rank = m => (hs.neglected.includes(m) ? 0 : 1);
+    const next = [...short].sort((a, b) => rank(a) - rank(b) || (hs.week[a] || 0) - (hs.week[b] || 0) || NEXT_ORDER.indexOf(a) - NEXT_ORDER.indexOf(b))[0] || null;
+    return { covered: TRACKED.length - short.length, next };
+  }
+
   root.MuscleCore = {
     MUSCLES, TRACKED, HARD_RIR, HARD_RPE, MIN_RATED_FOR_AVG,
     normalizeMuscle, normalizeMuscles, musclesForExercise, cleanName,
-    isRated, isHard, hardSetsByMuscle, weeklyHardSets, mondayOf,
+    isRated, isHard, hardSetsByMuscle, weeklyHardSets, coverage, mondayOf,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

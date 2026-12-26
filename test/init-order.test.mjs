@@ -18,7 +18,7 @@ const initAt = html.indexOf('(function init()');
 const READ_DURING_INIT = [
   'PC', 'pendingProposal', 'coachSnapshots', 'dismissedChanges', 'lastReview', 'PROPOSAL_SOURCE',
   'COACH_WINDOW_DAYS', 'RIDE_FIELDS', 'MUSCLE_FIELDS', 'COACH_DATA_ALLOWLIST', 'COACH_ALSO_SEES',
-  'STATE_POLL_MS', '_bodycompTried', '_bodycompLoading', '_bodycompError',
+  'STATE_POLL_MS', 'GOAL', 'CTL_TIME_CONSTANT', 'DC', 'MF', 'feedbackLog', 'checkins', '_muscleSel', '_bodycompTried', '_bodycompLoading', '_bodycompError',
 ];
 
 test('init() exists', () => { assert.ok(initAt > 0); });
