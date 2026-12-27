@@ -27,8 +27,8 @@
     --accent: #2E5BD8;      /* cobalt */
     --accent-dim: #234FBF;  /* deep cobalt for text on light */
     --text: #1a1812;        /* warm near-black */
-    --text-muted: #8c8676;  /* warm grey */
-    --text-mid: #6b6557;    /* mid warm grey */
+    --text-muted: #6b6557;  /* warm grey, 5.2:1 on --bg */
+    --text-mid: #5f594c;    /* mid warm grey */
     --coach-bubble: #ffffff;/* coach bubble white */
     --user-bubble: #2E5BD8; /* user bubble cobalt */
     --user-text: #ffffff;   /* text on cobalt */
@@ -47,7 +47,7 @@
     --pos: oklch(44% 0.02 265);        /* positive deltas — neutral, not green */
     --neg: oklch(55% 0.18 30);         /* negative deltas / warnings */
     --ink: oklch(17% 0.012 265);       /* editorial display ink */
-    --meta: oklch(56% 0.01 265);       /* faint meta text */
+    --meta: oklch(48% 0.01 265);       /* faint meta text */
     --label: oklch(46% 0.012 265);     /* uppercase labels */
     --hair: oklch(89% 0.005 95);       /* editorial hairline */
     --inset: oklch(99% 0.003 95);      /* inset panels */
@@ -63,7 +63,7 @@
     --mu-idle: #c5beaf;
     --mu-line: #ffffff;
     --heat-zero: #faf8f2;
-    --warn-ink: #b8681a;
+    --warn-ink: #8a4a0c;                /* warning TEXT; --warn is for fills */
     --warn-soft: #f6dcbf;
     --acc-soft: #d4def7;
   }
@@ -107,20 +107,24 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
+  /* The real state of the last syncs (paintSyncStatus), not decoration. Opens My Data. */
   .header-status {
-    font-size: 11px;
-    color: var(--label);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    display: flex; align-items: center; gap: 6px;
-    margin-top: 3px;
+    font: 500 13px 'Inter', -apple-system, sans-serif;
+    color: var(--text-mid);
+    background: none; border: none; padding: 4px 0;
+    display: flex; align-items: center; gap: 7px;
+    cursor: pointer;
+    text-align: left;
   }
   .status-dot {
-    width: 6px; height: 6px;
+    width: 8px; height: 8px;
     border-radius: 50%;
-    background: var(--pos);
-    animation: pulse 2.4s infinite;
+    background: var(--text-muted);
+    flex-shrink: 0;
   }
+  .status-dot.ok { background: var(--good); }
+  .status-dot.fail { background: var(--danger); }
+  .status-dot.busy { background: var(--warn); animation: pulse 1.2s infinite; }
   @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.4; }
@@ -129,18 +133,15 @@
   .header-actions { display: flex; gap: 8px; align-items: center; }
 
   .data-panel-toggle {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-mid);
-    background: none;
+    font: 600 13px 'Inter', -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--surface2);
     border: 1px solid var(--hair);
-    padding: 8px 14px;
-    border-radius: 0;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
     cursor: pointer;
-    transition: all 0.15s;
+    white-space: nowrap;
   }
   .data-panel-toggle:hover { color: var(--acc-deep); border-color: var(--acc-deep); }
 
@@ -199,13 +200,13 @@
   }
 
   /* Coach memory — durable facts shown in the My Data panel, editable by the athlete. */
-  .notes-hint { font-size: 10px; line-height: 1.5; color: var(--text-muted); margin: -2px 0 8px; }
+  .notes-hint { font-size: 12px; line-height: 1.5; color: var(--text-muted); margin: -2px 0 8px; }
   .note-row { display: flex; align-items: flex-start; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--border); }
   .note-row:last-of-type { border-bottom: none; }
   .note-text { flex: 1; font-size: 11px; line-height: 1.45; color: var(--text-mid); }
   .note-del { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 1px 3px; flex-shrink: 0; }
   .note-del:hover { color: var(--danger); }
-  .notes-empty { font-size: 10px; color: var(--text-muted); font-style: italic; padding: 4px 0; }
+  .notes-empty { font-size: 12px; color: var(--text-muted); font-style: italic; padding: 4px 0; }
 
   .metric-row {
     display: flex;
@@ -218,7 +219,7 @@
   .metric-label { color: var(--text-mid); }
   .metric-value { color: var(--text); font-weight: 500; }
   .metric-value.good { color: var(--accent); }
-  .metric-value.warn { color: var(--warn); }
+  .metric-value.warn { color: var(--warn-ink); }
   .metric-value.bad { color: var(--danger); }
 
   .data-textarea {
@@ -323,6 +324,58 @@
   .tab-btn:first-of-type { margin-left: 4px; }
   .tab-btn:hover { color: var(--text); }
   .tab-btn.active { background: none; color: var(--acc-deep); border-bottom-color: var(--acc-deep); }
+  .tab-btn svg, .more-sheet svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .tab-btn svg, .tab-more { display: none; }
+  .tab-btn:focus-visible, .header-status:focus-visible, .td-btn:focus-visible, .td-link:focus-visible,
+  .gen-btn:focus-visible, .ses-head:focus-visible, .more-sheet button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* Phone: the same bar becomes a bottom bar of five. Routes, Strength and Body move into
+     the More sheet (openMoreSheet) so nothing is off screen. */
+  @media (max-width: 720px) {
+    .tab-bar {
+      order: 9;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+      padding: 0 4px env(safe-area-inset-bottom, 0px);
+      border-bottom: none;
+      border-top: 1px solid var(--hair);
+      overflow: visible;
+    }
+    .tab-bar > .tab-sub { display: none; }
+    .tab-bar > .tab-btn:not(.tab-sub) {
+      display: grid; justify-items: center; align-content: center; gap: 3px;
+      height: 62px; margin: 0; padding: 0;
+      border: none;
+      font: 500 13px 'Inter', -apple-system, sans-serif;
+      letter-spacing: 0; text-transform: none;
+      color: var(--text-mid);
+    }
+    .tab-bar > .tab-btn.active { color: var(--acc-deep); font-weight: 600; }
+    .tab-btn svg { display: block; }
+  }
+
+  .more-sheet {
+    width: 100%; max-width: 560px;
+    margin: auto auto 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--hair); border-radius: 22px 22px 0 0;
+  }
+  .more-sheet::backdrop { background: rgba(0,0,0,0.55); }
+  .more-sheet h2 { font: 700 30px/1 'Barlow Condensed', sans-serif; margin-bottom: 14px; }
+  .more-sheet button {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; min-height: 56px; padding: 0 16px; margin-bottom: 8px;
+    font: 600 15px 'Inter', -apple-system, sans-serif;
+    color: var(--ink); background: var(--surface2);
+    border: 1px solid var(--hair); border-radius: 14px;
+    cursor: pointer;
+  }
+  .more-sheet button.close { justify-content: center; min-height: 44px; border-radius: 22px; margin: 6px 0 0; }
+
+  .chat-tools { display: flex; justify-content: flex-end; padding: 0 16px; flex-shrink: 0; }
+  .chat-tools.hidden { display: none; }
 
   /* CHAT AREA */
   .chat-area {
@@ -432,7 +485,7 @@
     margin: 2px 2px 2px 0;
   }
   .tag.good { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
-  .tag.warn { background: rgba(224,137,43,0.14); color: var(--warn); border: 1px solid rgba(224,137,43,0.35); }
+  .tag.warn { background: rgba(224,137,43,0.14); color: var(--warn-ink); border: 1px solid rgba(224,137,43,0.35); }
   .tag.bad { background: rgba(214,74,58,0.12); color: var(--danger); border: 1px solid rgba(214,74,58,0.35); }
 
   /* TYPING INDICATOR */
@@ -648,37 +701,29 @@
     gap: 12px;
     margin-bottom: 22px;
   }
-  .schedule-header-left h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(28px, 4.2vw, 46px);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1;
+  .schedule-header-left h2, .bands-header h2 {
+    font: 700 clamp(38px, 4.6vw, 48px)/1 'Barlow Condensed', sans-serif;
     color: var(--ink);
   }
-  .schedule-header-left p {
-    font-size: 12.5px;
-    color: var(--meta);
-    margin-top: 10px;
+  .schedule-header-left p, .bands-header p {
+    font: 14px/1.5 'Inter', -apple-system, sans-serif;
+    color: var(--text-mid);
+    margin-top: 8px;
     max-width: 640px;
   }
   .schedule-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
   .gen-btn {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 11px 20px;
-    border-radius: 0;
+    font: 600 14px 'Inter', -apple-system, sans-serif;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 22px;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: all 0.15s;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
   }
-  .gen-btn.primary { background: var(--acc); color: var(--on-acc); border-color: var(--acc); }
+  .gen-btn.primary { background: var(--accent); color: var(--on-acc); border-color: var(--accent); }
   .gen-btn.primary:hover { filter: brightness(1.06); }
-  .gen-btn.secondary { background: none; border: 1px solid var(--hair); color: var(--text-mid); }
+  .gen-btn.secondary { background: var(--surface2); border: 1px solid var(--hair); color: var(--ink); }
   .gen-btn.secondary:hover { border-color: var(--acc-deep); color: var(--acc-deep); }
   .gen-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -700,142 +745,42 @@
     line-height: 1.6;
   }
 
-  .session-card {
-    background: var(--surface);
-    border: 1px solid var(--hair);
-    border-radius: 6px;
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    transition: border-color 0.15s;
-    animation: slideIn 0.2s ease;
+  /* Training: the week in day order, one card open at a time (renderSchedule). */
+  #scheduleView > * { width: 100%; max-width: 720px; margin-inline: auto; flex-shrink: 0; }
+  #scheduleView .schedule-header { display: block; margin-bottom: 6px; }
+  #scheduleView .schedule-header-actions { margin-top: 6px; }
+  #scheduleView.no-plan :is(#adaptBtn, #exportBtn) { display: none !important; }
+  #scheduleView.no-plan .schedule-header-actions { justify-content: center; }
+  #scheduleView .schedule-empty { padding: 32px 20px 12px; }
+  #scheduleView .schedule-empty p { font-size: 15px; max-width: 320px; }
+  .ses-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; margin-top: 16px; }
+  .ses-bar i { height: 7px; border-radius: 4px; background: var(--track); }
+  .ses-bar .done { background: var(--good); }
+  .ses-bar .now { background: var(--accent); }
+  #scheduleContent { display: flex; flex-direction: column; gap: 10px; font-family: 'Inter', -apple-system, sans-serif; }
+  .ses { background: var(--card); border: 1px solid var(--hair); border-radius: 18px; color: var(--ink); }
+  .ses.now { border: 2px solid var(--accent); }
+  .ses.rest { background: none; border-color: transparent; }
+  .ses-head {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+    width: 100%; min-height: 74px; padding: 10px 16px;
+    background: none; border: none; border-radius: 18px;
+    font: 14px/1.35 'Inter', -apple-system, sans-serif;
+    color: var(--text-mid); text-align: left; cursor: pointer;
   }
-  .session-card:hover { border-color: var(--acc-deep); }
-  .session-card.completed { opacity: 0.6; }
-  .session-card.rest-day { background: oklch(95% 0.006 95); border-color: oklch(91% 0.005 95); }
-  .session-card.today { border-color: var(--acc); background: linear-gradient(120deg, var(--acc-wash), transparent 55%); }
-
-  .session-card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .session-day-badge {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-  .session-day-badge.today { color: var(--accent); }
-
-  .session-intensity-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    margin-top: 2px;
-    flex-shrink: 0;
-  }
-  .session-intensity-dot.low { background: var(--good); }
-  .session-intensity-dot.medium { background: var(--warn); }
-  .session-intensity-dot.high { background: var(--danger); }
-  .session-intensity-dot.rest { background: var(--text-muted); }
-
-  .session-type {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    flex: 1;
-    margin-top: 4px;
-  }
-
-  .session-meta {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  .session-meta-pill {
-    font-size: 10px;
-    padding: 2px 8px;
-    border-radius: 3px;
-    background: var(--surface2);
-    color: var(--text-mid);
-    border: 1px solid var(--border);
-  }
-  .session-meta-pill.duration { color: var(--text); }
-
-  .session-desc {
-    font-size: 12px;
-    color: var(--text-mid);
-    line-height: 1.6;
-  }
-
-  .session-tips {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .session-tip {
-    font-size: 11px;
-    color: var(--text-muted);
-    display: flex;
-    gap: 6px;
-    align-items: baseline;
-  }
-  .session-tip::before { content: '→'; color: var(--accent); flex-shrink: 0; }
-
-  .session-card-actions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .session-action-btn {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    padding: 6px 12px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-    background: var(--surface2);
-    color: var(--text-mid);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .session-action-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .session-action-btn.primary {
-    background: var(--accent);
-    color: var(--user-text);
-    border-color: var(--accent);
-    font-weight: 500;
-  }
-  .session-action-btn.primary:hover { opacity: 0.85; }
-  .session-logged-badge {
-    font-size: 10px;
-    color: var(--accent);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-  }
-  .session-feedback-preview {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 11px;
-    color: var(--text-mid);
-    line-height: 1.5;
-  }
-  .feedback-rpe {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 700;
-    color: var(--text);
-  }
+  .ses.rest .ses-head { min-height: 48px; padding-block: 4px; }
+  .ses-day b { display: block; font-size: 17px; font-weight: 600; color: var(--ink); }
+  .ses-type { display: block; font: 700 26px/1.05 'Barlow Condensed', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  .ses.rest .ses-type { font: 500 15px 'Inter', -apple-system, sans-serif; color: var(--text-mid); }
+  .ses-tag { font-weight: 500; white-space: nowrap; }
+  .ses-tag.done { color: var(--good); }
+  .ses-tag.now { color: var(--acc-deep); }
+  .ses-tag.miss { color: var(--warn-ink); }
+  .ses-body { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px 72px; font-size: 14.5px; line-height: 1.55; color: var(--text-mid); overflow-wrap: anywhere; }
+  .ses-body b { color: var(--ink); font-weight: 600; }
+  .ses-body ul { padding-left: 18px; }
+  .ses-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .ses-old { font: 700 24px/1 'Barlow Condensed', sans-serif; color: var(--ink); margin-top: 18px; }
 
   /* adaptation note */
   .adaptation-note {
@@ -864,14 +809,6 @@
   .bands-view::-webkit-scrollbar { width: 4px; }
   .bands-view::-webkit-scrollbar-track { background: transparent; }
   .bands-view::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-  .bands-header h2 {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--text);
-  }
-  .bands-header p { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
 
   .bands-category-row {
     display: flex;
@@ -1213,7 +1150,7 @@
   .dash-greeting .accent { color:var(--accent); }
   .dash-date { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); white-space:nowrap; flex-shrink:0; }
 
-  .dash-card { background:var(--surface); border:1px solid var(--hair); border-radius:6px; padding:24px; }
+  .dash-card { background:var(--surface); border:1px solid var(--hair); border-radius:18px; padding:24px; }
   .dash-card-label { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--label); }
 
   /* Morning briefing — generated once on the first open of each day. Replaces the
@@ -1256,7 +1193,7 @@
   .today-desc { font-size:13px; line-height:1.55; color:#c4bdb0; margin-top:13px; max-width:460px; position:relative; }
   .today-card.rest .today-desc, .today-card.empty .today-desc { color:var(--text-mid); }
   .today-actions { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-top:18px; position:relative; }
-  .dash-btn { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:12px; border-radius:0; padding:12px 22px; border:1px solid transparent; cursor:pointer; transition:all 0.15s; letter-spacing:0.1em; text-transform:uppercase; }
+  .dash-btn { font:600 14px 'Inter',-apple-system,sans-serif; min-height:44px; border-radius:22px; padding:0 18px; border:1px solid transparent; cursor:pointer; }
   .dash-btn.primary { background:var(--accent); color:#fff; }
   .dash-btn.primary:hover { opacity:0.88; }
   .dash-btn.ghost { background:transparent; color:#e7e1d4; border:1px solid rgba(255,255,255,0.22); }
@@ -1327,6 +1264,11 @@
   .td-read b, .td-read strong { color:var(--hero-ink); }
   .td-read .tag { color:var(--hero-ink); background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3); }
 
+  .td-fail { grid-column:1/-1; gap:12px; border-color:var(--danger); }
+  @media (min-width: 901px) { .td-fail { order:-1; } } /* above the hero, so it doesn't split the first row */
+  .td-fail > div { display:flex; align-items:center; gap:12px; }
+  .td-fail p { flex:1; min-width:0; font-size:14px; line-height:1.45; color:var(--text-mid); }
+  .td-fail b { display:block; font-size:15px; font-weight:600; color:var(--ink); }
   .td-week { grid-column:span 4; }
   .td-ring { position:relative; width:164px; margin:auto; }
   .td-ring svg { display:block; transform:rotate(-90deg); }
@@ -1516,11 +1458,11 @@
   .chart-big .u { font-family:'Space Grotesk',sans-serif; font-size:13px; color:var(--meta); font-weight:500; margin-left:4px; }
   .chart-delta { font-family:'DM Mono',monospace; font-size:12px; padding:3px 8px; border-radius:7px; background:var(--surface2); color:var(--text-mid); }
   .chart-delta.good { background:rgba(46,125,82,0.1); color:var(--good); }
-  .chart-delta.warn { background:rgba(224,137,43,0.12); color:var(--warn); }
+  .chart-delta.warn { background:rgba(224,137,43,0.12); color:var(--warn-ink); }
   .chart-delta.bad  { background:rgba(214,74,58,0.1); color:var(--danger); }
   .chart-legend { display:flex; gap:14px; font-family:'DM Mono',monospace; font-size:11px; color:var(--text-muted); }
   .chart-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
-  .chart-note { font-family:'DM Mono',monospace; font-size:10px; color:var(--text-muted); margin-top:8px; }
+  .chart-note { font-family:'DM Mono',monospace; font-size:12px; color:var(--text-muted); margin-top:8px; }
   .ride-row { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px solid var(--hair); }
   .ride-row:last-of-type { border-bottom:none; }
   .ride-when { font-family:'DM Mono',monospace; font-size:12px; color:var(--ink); white-space:nowrap; }
@@ -1529,15 +1471,15 @@
   .ride-stats .lead { color:var(--ink); font-weight:600; }
 
   @media (max-width: 720px) {
+    .schedule-view, .charts-view, .routes-view, .bands-view { padding:18px 16px 28px; }
+    .ses-body { padding-left:16px; }
+    header { padding:10px 16px; }
     .dash-hero { grid-template-columns:1fr; }
     .glance-row { grid-template-columns:1fr; }
   }
 
   @media (max-width: 600px) {
     .data-panel { width: 85vw; max-width: 320px; }
-    /* Tighter tabs so most of them fit before the bar needs scrolling. */
-    .tab-bar { padding: 8px 10px; gap: 2px; }
-    .tab-btn { padding: 6px 2px; margin: 0 6px; letter-spacing: 0.1em; font-size: 11px; }
   }
   /* ── Coach proposal card ── thumb-sized: every tap target ≥ 44px tall. */
   .proposal-card { background:var(--surface); border:1.5px solid var(--accent); border-radius:14px; padding:14px 14px 12px; margin:12px 0; display:flex; flex-direction:column; gap:8px; max-width:640px; }
@@ -1593,7 +1535,6 @@
   [data-theme="dark"] .td-status.b3 { color:var(--good); }
   [data-theme="dark"] .td-status.b2 { color:var(--warn); }
   [data-theme="dark"] .td-status.b1 { color:var(--danger); }
-  [data-theme="dark"] .session-card.rest-day { background:#0e121b; border-color:var(--hair); }
   [data-theme="dark"] .hs-row.neglected .hs-name, [data-theme="dark"] .pc-flag, [data-theme="dark"] .bd-heat .tot.fell { color:var(--warn-ink); }
   [data-theme="dark"] .pc-btn.primary, [data-theme="dark"] .dash-btn.primary, [data-theme="dark"] .bd-btn { color:var(--on-acc); }
   [data-theme="dark"] .coach-undo { color:var(--text); }
@@ -1612,10 +1553,7 @@
   <div class="avatar"></div>
   <div class="header-info">
     <div class="header-name">Coach <span class="preview-badge" id="previewBadge" hidden>PREVIEW</span></div>
-    <div class="header-status">
-      <span class="status-dot"></span>
-      WHOOP · Strava
-    </div>
+    <button class="header-status" id="syncStatus" onclick="togglePanel()" aria-live="polite"><span class="status-dot"></span>Not synced</button>
   </div>
   <div class="header-actions">
     <button class="data-panel-toggle" id="themeBtn" onclick="toggleTheme()">Light</button>
@@ -1633,7 +1571,7 @@
       <div>
         <div class="data-section-label" style="display:flex;align-items:center;justify-content:space-between;">
           <span>WHOOP Recovery</span>
-          <span id="whoop-sync-status" style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
+          <span id="whoop-sync-status" style="font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
         </div>
         <div class="metric-row">
           <span class="metric-label">Recovery Score</span>
@@ -1670,7 +1608,7 @@
       <div>
         <div class="data-section-label" style="display:flex;align-items:center;justify-content:space-between;">
           <span>Strava — Last 7 Days</span>
-          <span id="strava-sync-status" style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
+          <span id="strava-sync-status" style="font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
         </div>
         <div class="metric-row">
           <span class="metric-label">Last ride</span>
@@ -1699,7 +1637,7 @@
       <div>
         <div class="data-section-label" style="display:flex;align-items:center;justify-content:space-between;">
           <span>intervals.icu — Fitness &amp; Power</span>
-          <span id="intervals-sync-status" style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
+          <span id="intervals-sync-status" style="font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
         </div>
         <div class="metric-row">
           <span class="metric-label">Fitness (CTL)</span>
@@ -1740,7 +1678,7 @@
       <div>
         <div class="data-section-label" style="display:flex;align-items:center;justify-content:space-between;">
           <span>Weather — Next 48h</span>
-          <span id="weather-sync-status" style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
+          <span id="weather-sync-status" style="font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
         </div>
         <div class="metric-row">
           <span class="metric-label">Location</span>
@@ -1830,16 +1768,25 @@
   <div class="chat-area">
 
     <!-- TAB BAR -->
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tab-today" onclick="switchTab('today')">Today</button>
-      <button class="tab-btn" id="tab-charts" onclick="switchTab('charts')">Insights</button>
-      <button class="tab-btn" id="tab-chat" onclick="switchTab('chat')">Chat</button>
-      <button class="tab-btn" id="tab-schedule" onclick="switchTab('schedule')">Training</button>
-      <button class="tab-btn" id="tab-routes" onclick="switchTab('routes')">Routes</button>
-      <button class="tab-btn" id="tab-bands" onclick="switchTab('bands')">Strength</button>
-      <button class="tab-btn" id="tab-body" onclick="switchTab('body')">Body</button>
-      <button class="tab-btn" id="tab-clear" onclick="confirmClearChat()" style="margin-left:auto;font-size:10px;letter-spacing:0.1em;" title="Clear chat history">Clear</button>
-    </div>
+    <nav class="tab-bar" aria-label="Main">
+      <button class="tab-btn active" id="tab-today" onclick="switchTab('today')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
+      <button class="tab-btn" id="tab-schedule" onclick="switchTab('schedule')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Training</button>
+      <button class="tab-btn" id="tab-chat" onclick="switchTab('chat')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Chat</button>
+      <button class="tab-btn" id="tab-charts" onclick="switchTab('charts')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg>Insights</button>
+      <button class="tab-btn tab-sub" id="tab-routes" onclick="switchTab('routes')">Routes</button>
+      <button class="tab-btn tab-sub" id="tab-bands" onclick="switchTab('bands')">Strength</button>
+      <button class="tab-btn tab-sub" id="tab-body" onclick="switchTab('body')">Body</button>
+      <button class="tab-btn tab-more" id="tab-more" onclick="openMoreSheet()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></svg>More</button>
+    </nav>
+
+    <!-- Phone only: the tabs that don't fit the bottom bar -->
+    <dialog class="more-sheet" id="moreSheet" aria-labelledby="moreTitle" onclick="if(event.target===this)this.close()">
+      <h2 id="moreTitle">More</h2>
+      <button onclick="fromMoreSheet('routes')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h7"/></svg>Routes</button>
+      <button onclick="fromMoreSheet('bands')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M6 7v10M9 5v14M15 5v14M18 7v10"/></svg>Strength</button>
+      <button onclick="fromMoreSheet('body')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M5 9h14M12 9v6M12 14l-3 7M12 14l3 7"/></svg>Body</button>
+      <button class="close" onclick="document.getElementById('moreSheet').close()">Close</button>
+    </dialog>
 
     <!-- TODAY DASHBOARD -->
     <div class="dashboard-view" id="dashboardView">
@@ -1858,6 +1805,7 @@
     </div>
 
     <!-- CHAT MESSAGES -->
+    <div class="chat-tools hidden" id="chatTools"><button class="td-link" onclick="confirmClearChat()">Clear chat</button></div>
     <div class="messages hidden" id="messages">
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">🚴‍♂️</div>
@@ -1879,25 +1827,26 @@
     </div>
 
     <!-- SCHEDULE VIEW -->
-    <div class="schedule-view hidden" id="scheduleView">
+    <div class="schedule-view hidden no-plan" id="scheduleView">
       <div class="schedule-header">
         <div class="schedule-header-left">
           <h2>This week</h2>
           <p id="scheduleMeta">Generate a plan based on your goal and current data.</p>
-        </div>
-        <div class="schedule-header-actions">
-          <button class="gen-btn secondary" id="undoCoachBtn" onclick="undoLastCoachChange()" style="display:none" title="Restore the plan from before the last applied coach change">↶ Undo</button>
-          <button class="gen-btn secondary" id="adaptBtn" onclick="adaptPlan()" style="display:none">Adapt plan</button>
-          <button class="gen-btn secondary" id="exportBtn" onclick="exportCalendar()" title="Download a .ics file to add this week to Apple/Google Calendar">Export</button>
-          <button class="gen-btn primary" id="generateBtn" onclick="generateSchedule()">Generate plan</button>
+          <div id="scheduleBar"></div>
         </div>
       </div>
       <div id="scheduleContent">
         <div class="schedule-empty">
-          <div class="schedule-empty-icon">📅</div>
-          <p>Set your goal in the data panel, then generate a personalised training week.</p>
-          <button class="gen-btn primary" onclick="generateSchedule()">Generate My Plan</button>
+          <p>Set your goal in My Data, then generate a personalised training week.</p>
         </div>
+      </div>
+      <!-- A waiting coach proposal shows here too, next to the week it changes -->
+      <div id="scheduleProposal"></div>
+      <div class="schedule-header-actions">
+        <button class="gen-btn secondary" id="undoCoachBtn" onclick="undoLastCoachChange()" style="display:none" title="Restore the plan from before the last applied coach change">Undo coach change</button>
+        <button class="gen-btn secondary" id="adaptBtn" onclick="adaptPlan()" style="display:none">Adapt plan</button>
+        <button class="gen-btn secondary" id="exportBtn" onclick="exportCalendar()" title="Download a .ics file to add this week to Apple/Google Calendar">Export</button>
+        <button class="gen-btn primary" id="generateBtn" onclick="generateSchedule()">Generate plan</button>
       </div>
     </div>
 
@@ -2081,6 +2030,9 @@ const FTP_ZONES = [
 let conversationHistory = [];
 let panelOpen = false;
 let currentTab = 'today';
+let syncState = {};          // source → 'busy' | 'ok' | 'fail'; see setSync()
+let syncedAt = '';
+let _openSession = null;     // Training card that is open; null = today's, '' = none
 
 let trainingPlan = [];       // array of session objects
 let sessionFeedback = {};    // sessionId → { rpe, feel, notes }
@@ -2572,7 +2524,7 @@ function adoptServerState(s) {
       if (s.adaptations && typeof s.adaptations === 'object') adaptationNotes = s.adaptations;
       savePlan();
       if (trainingPlan.length) {
-        document.getElementById('generateBtn').textContent = '↺ Regenerate';
+        document.getElementById('generateBtn').textContent = 'New plan';
         document.getElementById('adaptBtn').style.display = '';
       }
       if (currentTab === 'schedule') renderSchedule();
@@ -2729,7 +2681,7 @@ let _bodycompError = null;
       // Persist a healed plan straight away so it also reaches the server.
       if (trainingPlan !== rawPlan) savePlan();
       if (trainingPlan.length) {
-        document.getElementById('generateBtn').textContent = '↺ Regenerate';
+        document.getElementById('generateBtn').textContent = 'New plan';
         document.getElementById('adaptBtn').style.display = '';
       }
     } catch(e) {}
@@ -2935,14 +2887,11 @@ function switchTab(tab) {
   currentTab = tab;
   ['today','charts','chat','schedule','routes','bands','body'].forEach(t => {
     const b = document.getElementById(`tab-${t}`);
-    if (b) b.classList.toggle('active', t === tab);
+    if (!b) return;
+    b.classList.toggle('active', t === tab);
+    if (t === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  // The tab bar scrolls horizontally on narrow screens — keep the active tab visible
-  // when the switch came from code rather than a tap.
-  const activeBtn = document.getElementById(`tab-${tab}`);
-  if (activeBtn && activeBtn.scrollIntoView) {
-    activeBtn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-  }
+  document.getElementById('tab-more').classList.toggle('active', ['routes','bands','body'].includes(tab));
   document.getElementById('dashboardView').classList.toggle('hidden', tab !== 'today');
   document.getElementById('chartsView').classList.toggle('hidden', tab !== 'charts');
   document.getElementById('messages').classList.toggle('hidden', tab !== 'chat');
@@ -2951,11 +2900,12 @@ function switchTab(tab) {
   document.getElementById('bandsView').classList.toggle('hidden', tab !== 'bands');
   document.getElementById('bodyView').classList.toggle('hidden', tab !== 'body');
   document.getElementById('chatInputBar').style.display = tab === 'chat' ? '' : 'none';
+  document.getElementById('chatTools').classList.toggle('hidden', tab !== 'chat');
 
   if (tab === 'today') renderDashboard();
   if (tab === 'charts') renderCharts();
   if (tab === 'chat') scrollChatToLatest();
-  if (tab === 'schedule' && trainingPlan.length) renderSchedule();
+  if (tab === 'schedule') renderSchedule();
   if (tab === 'routes') { renderRoutes(); pullRoutes(); } // re-merge in case another device planned one
   if (tab === 'bands') renderResistanceLib();
   if (tab === 'body') {
@@ -2965,6 +2915,50 @@ function switchTab(tab) {
 }
 
 function switchTabTo(tab) { switchTab(tab); }
+
+function openMoreSheet() { document.getElementById('moreSheet').showModal(); }
+function fromMoreSheet(tab) { document.getElementById('moreSheet').close(); switchTab(tab); }
+
+// ── SYNC STATUS ────────────────────────────────────────────
+// One record of how each source's last sync went, behind the header dot and the
+// "didn't sync" card on Today. Functions, because init() starts the syncs.
+function setSync(name, state) {
+  const was = syncState[name];
+  syncState[name] = state;
+  if (state === 'ok') syncedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  paintSyncStatus();
+  // Only a failure (or its retry) changes Today by itself; a success redraws it anyway.
+  if ((state === 'fail' || was === 'fail') && currentTab === 'today') renderDashboard();
+}
+
+// Pure: {WHOOP:'ok', Strava:'fail'} → what the header says. A failure outranks a success.
+function syncSummary(state, at) {
+  const names = Object.keys(state), failed = names.filter(n => state[n] === 'fail');
+  if (names.some(n => state[n] === 'busy')) return { dot: 'busy', text: 'Syncing' };
+  if (failed.length) return { dot: 'fail', text: failed.length > 1 ? `${failed.length} syncs failed` : `${failed[0]} failed` };
+  if (names.length) return { dot: 'ok', text: at ? `Synced ${at}` : 'Synced' };
+  return { dot: '', text: 'Not synced' };
+}
+
+function paintSyncStatus() {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  const s = syncSummary(syncState, syncedAt);
+  el.innerHTML = `<span class="status-dot ${s.dot}"></span>${escapeHtml(s.text)}`;
+}
+
+function retrySync(name) {
+  ({ WHOOP: () => syncWHOOP(true), Strava: () => syncStrava(true), 'intervals.icu': () => syncIntervals(true), Weather: () => syncWeather() })[name]();
+}
+
+function syncFailHtml() {
+  const has = { WHOOP: athleteData.whoop, Strava: athleteData.strava, 'intervals.icu': athleteData.intervals, Weather: athleteData.weather };
+  const failed = Object.keys(syncState).filter(n => syncState[n] === 'fail');
+  if (!failed.length) return '';
+  return `<section class="td-c td-fail" role="status">${failed.map(n => `<div><span class="status-dot fail"></span>
+    <p><b>${n} didn’t sync</b><span>${has[n] ? 'Showing the last numbers that loaded.' : 'No numbers from it yet.'}</span></p>
+    <button class="td-btn" onclick="retrySync('${n}')">Try again</button></div>`).join('')}</section>`;
+}
 
 // ── TODAY DASHBOARD ──────────────────────────────────
 function dashGreeting() {
@@ -3185,7 +3179,7 @@ function renderDashboard() {
 
   // A pending coach proposal leads the page — it's the one thing waiting on the athlete.
   el.innerHTML = `${proposalCardHtml('today')}${coachStatusHtml()}
-    <div class="td">${hero}
+    <div class="td">${hero}${syncFailHtml()}
       <section class="td-c td-week">${weekRingHtml(today)}</section>
       <section class="td-c td-sess">${todaySessionHtml(ts, today)}</section>
       ${DC ? `<section class="td-c td-chk" id="checkinCard">${checkinInner()}</section>` : ''}
@@ -3850,6 +3844,7 @@ async function syncWHOOP(force = false) {
   const status = document.getElementById('whoop-sync-status');
   btn.textContent = 'Syncing…';
   btn.disabled = true;
+  setSync('WHOOP', 'busy');
   status.textContent = '';
 
   try {
@@ -3882,11 +3877,13 @@ async function syncWHOOP(force = false) {
     const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     status.textContent = `synced ${now}`;
     status.style.color = 'var(--accent)';
+    setSync('WHOOP', 'ok');
     showToast('WHOOP synced ✓');
     renderDashboard();
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
+    setSync('WHOOP', 'fail');
     showToast(IS_LOCAL ? '⚠️ Could not reach WHOOP bridge. Is the local server (localhost:3001) running?' : '⚠️ WHOOP sync failed. Check /api/whoop (creds/KV) in Vercel.', true);
     console.error(err);
   }
@@ -3904,6 +3901,7 @@ async function syncStrava(force = false, quiet = false) {
   const status = document.getElementById('strava-sync-status');
   btn.textContent = 'Syncing…';
   btn.disabled = true;
+  setSync('Strava', 'busy');
   status.textContent = '';
 
   try {
@@ -3924,6 +3922,7 @@ async function syncStrava(force = false, quiet = false) {
     const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     status.textContent = `synced ${now}`;
     status.style.color = 'var(--accent)';
+    setSync('Strava', 'ok');
 
     // Completed rides fill in the schedule's actuals by themselves. Toasts are
     // fixed-position and would stack on top of each other, so this is one message.
@@ -3942,7 +3941,8 @@ async function syncStrava(force = false, quiet = false) {
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
-    showToast('⚠️ Could not reach Strava proxy. Run: cd ~/strava-proxy && npm start', true);
+    setSync('Strava', 'fail');
+    showToast(IS_LOCAL ? '⚠️ Could not reach the local Strava proxy (localhost:3002).' : '⚠️ Strava sync failed. Check /api/strava (creds/KV) in Vercel.', true);
     console.error(err);
   }
 
@@ -3993,6 +3993,7 @@ async function syncIntervals(force = false) {
   const status = document.getElementById('intervals-sync-status');
   btn.textContent = 'Syncing…';
   btn.disabled = true;
+  setSync('intervals.icu', 'busy');
   status.textContent = '';
 
   try {
@@ -4048,11 +4049,13 @@ async function syncIntervals(force = false) {
     const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     status.textContent = `synced ${now}`;
     status.style.color = 'var(--accent)';
+    setSync('intervals.icu', 'ok');
     if (force) showToast('intervals.icu synced ✓');
     renderDashboard();
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
+    setSync('intervals.icu', 'fail');
     showToast(IS_LOCAL ? '⚠️ Could not reach the local proxy for intervals.icu (localhost:3002).' : '⚠️ intervals.icu sync failed. Check /api/intervals (creds) in Vercel.', true);
     console.error(err);
   }
@@ -4462,6 +4465,7 @@ async function syncWeather() {
 
   btn.textContent = 'Syncing…';
   btn.disabled = true;
+  setSync('Weather', 'busy');
   status.textContent = '';
 
   try {
@@ -4484,11 +4488,13 @@ async function syncWeather() {
     const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     status.textContent = `synced ${now}`;
     status.style.color = 'var(--accent)';
+    setSync('Weather', 'ok');
     showToast('Weather synced ✓');
     renderDashboard();
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
+    setSync('Weather', 'fail');
     showToast('⚠️ Could not load weather. ' + (err.message || ''), true);
     console.error(err);
   }
@@ -5721,7 +5727,7 @@ Include exactly 7 elements covering the next 7 days in order.`;
     adaptationNotes = {};
     savePlan();
     renderSchedule();
-    document.getElementById('generateBtn').textContent = '↺ Regenerate';
+    document.getElementById('generateBtn').textContent = 'New plan';
     document.getElementById('adaptBtn').style.display = '';
     showToast('Training plan generated ✓');
     renderDashboard();
@@ -5731,7 +5737,7 @@ Include exactly 7 elements covering the next 7 days in order.`;
   }
 
   btn.disabled = false;
-  btn.textContent = trainingPlan.length ? '↺ Regenerate' : 'Generate Plan';
+  btn.textContent = trainingPlan.length ? 'New plan' : 'Generate plan';
 }
 
 async function adaptPlan() {
@@ -5806,7 +5812,7 @@ Change nothing when nothing warrants it. Few high-confidence changes beat many s
       { source: 'adapt', repairMessages: [{ role: 'user', content: msg }, { role: 'assistant', content: reply }] });
     const nc = PC.parseNoChange(reply);
     if (prop.status === 'ok') {
-      showToast('Coach proposed changes — review on Today ✓');
+      showToast('Coach proposed changes — review the card ✓');
     } else if (prop.status === 'failed') {
       showToast('Coach\'s changes failed the safety check — nothing changed', true);
     } else if (nc) {
@@ -5821,98 +5827,92 @@ Change nothing when nothing warrants it. Few high-confidence changes beat many s
   }
 
   btn.disabled = false;
-  btn.innerHTML = '↺ Adapt Plan';
+  btn.textContent = 'Adapt plan';
 }
 
-// Display order: today first, then the rest of the week ahead (soonest first),
-// then a history divider, then past days most-recent-first. trainingPlan itself
-// stays date-ascending (other code relies on that) — this only reorders the render.
-function scheduleDisplayOrder(today) {
-  const upcoming = [], history = [];
-  trainingPlan.forEach(s => (s.date && s.date < today ? history : upcoming).push(s));
-  upcoming.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  history.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  return { upcoming, history };
+// Day order, so the week reads top to bottom. Anything before this Monday (a plan left
+// running from an earlier week) goes underneath, newest first. trainingPlan itself is
+// untouched — this only orders the render.
+function scheduleDisplayOrder(plan, monday) {
+  const byDate = (a, b) => (a.date || '').localeCompare(b.date || '');
+  return {
+    week: plan.filter(s => !s.date || s.date >= monday).sort(byDate),
+    earlier: plan.filter(s => s.date && s.date < monday).sort((a, b) => byDate(b, a)),
+  };
+}
+
+// Pure: the word at the right of a Training card. "Logged" needs a rating — a ride Strava
+// filled in still wants one.
+function sessionTag(s, fb, today) {
+  if (s.intensity === 'rest') return s.date === today ? ['now', 'Today'] : ['', ''];
+  if (fb && fb.rpe) return ['done', 'Logged'];
+  if (fb) return ['miss', 'Rate it'];
+  if (s.date === today) return ['now', 'Today'];
+  return s.date < today ? ['miss', 'Not logged'] : ['', ''];
+}
+
+function toggleSession(id) {
+  const open = _openSession === null ? todaySessionId() : _openSession;
+  _openSession = open === id ? '' : id;
+  renderSchedule();
+  document.querySelector(`.ses-head[data-id="${CSS.escape(id)}"]`)?.focus();
+}
+function todaySessionId() {
+  const t = trainingPlan.find(s => s.date === new Date().toISOString().slice(0, 10));
+  return t ? String(t.id) : '';
 }
 
 function renderSchedule() {
-  const el = document.getElementById('scheduleContent');
-  const today = new Date().toISOString().slice(0,10);
-  const { upcoming, history } = scheduleDisplayOrder(today);
+  document.getElementById('scheduleView').classList.toggle('no-plan', !trainingPlan.length);
+  document.getElementById('scheduleProposal').innerHTML = proposalCardHtml('schedule');
+  if (!trainingPlan.length) return;
+  const esc = escapeHtml;
+  const today = new Date().toISOString().slice(0, 10);
+  const { week, earlier } = scheduleDisplayOrder(trainingPlan, weekStartOf(today));
+  const openId = _openSession === null ? todaySessionId() : _openSession;
 
-  const renderCard = s => {
-    const isToday = s.date === today;
-    const isDone = !!sessionFeedback[s.id];
-    const isRest = s.intensity === 'rest';
-    const fb = sessionFeedback[s.id];
-    const adapt = adaptationNotes[s.id];
-
-    let html = `<div class="session-card ${isDone ? 'completed' : ''} ${isRest ? 'rest-day' : ''} ${isToday ? 'today' : ''}">`;
-
-    html += `<div class="session-card-top">
-      <div>
-        <div class="session-day-badge ${isToday ? 'today' : ''}">${s.day}${isToday ? ' — TODAY' : ''} · ${formatSessionDate(s.date)}</div>
-        <div class="session-type">${s.type}</div>
-      </div>
-      <div class="session-intensity-dot ${s.intensity}"></div>
-    </div>`;
-
-    html += `<div class="session-meta">`;
-    if (s.duration > 0) html += `<div class="session-meta-pill duration">⏱ ${s.duration} min</div>`;
-    if (s.targets) html += `<div class="session-meta-pill">${s.targets}</div>`;
-    html += `</div>`;
-
-    if (s.description) html += `<div class="session-desc">${escapeHtml(s.description)}</div>`;
-
-    if (s.tips?.length) {
-      html += `<div class="session-tips">`;
-      s.tips.forEach(tip => { html += `<div class="session-tip">${escapeHtml(tip)}</div>`; });
-      html += `</div>`;
+  const card = s => {
+    const id = String(s.id), fb = sessionFeedback[s.id], adapt = adaptationNotes[s.id];
+    const rest = s.intensity === 'rest', isOpen = id === openId;
+    const [tone, tag] = sessionTag(s, fb, today);
+    const d = s.date ? new Date(s.date + 'T12:00:00Z') : null;
+    const sub = [s.duration > 0 ? `${s.duration} min` : '', rest ? '' : intensityWord(s.intensity)].filter(Boolean).join(', ');
+    const q = esc(id).replace(/['"]/g, '');
+    let body = '';
+    if (isOpen) {
+      const felt = fb ? [fb.rpe ? `<b>RPE ${esc(String(fb.rpe))}/10</b>` : '', fb.feel?.length ? esc(fb.feel.join(', ')) : '', fb.notes ? `“${esc(fb.notes)}”` : ''].filter(Boolean).join(' · ') : '';
+      body = `<div class="ses-body">
+        ${s.targets ? `<div><b>${esc(String(s.targets))}</b></div>` : ''}
+        ${s.description ? `<div>${esc(s.description)}</div>` : rest ? '<div>Keep it easy, hydrate and stretch.</div>' : ''}
+        ${s.tips?.length ? `<ul>${s.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        ${adapt ? `<div class="adaptation-note">${esc(adapt)}</div>` : ''}
+        ${felt ? `<div>${felt}</div>` : ''}
+        ${fb && fb.actual ? `<div><b>Actual</b> · ${esc(describeActual(fb.actual))}</div>` : ''}
+        ${rest ? '' : `<div class="ses-acts">
+          <button class="td-btn${fb && fb.rpe ? '' : ' primary'}" onclick="openFeedbackModal('${q}')">${fb && fb.rpe ? 'Edit rating' : fb ? 'Rate it' : 'Log session'}</button>
+          <button class="td-btn" onclick="openEditModal('${q}')">Edit session</button>
+          <button class="td-btn" onclick="chatAboutSession('${q}')">Ask coach</button></div>`}
+      </div>`;
     }
-
-    if (adapt) {
-      html += `<div class="adaptation-note"><span class="adaptation-note-icon">↺</span>${escapeHtml(adapt)}</div>`;
-    }
-
-    if (fb) {
-      const fbBits = [];
-      if (fb.rpe) fbBits.push(`<span class="feedback-rpe">RPE ${fb.rpe}/10</span>`);
-      if (fb.feel?.length) fbBits.push(escapeHtml(fb.feel.join(', ')));
-      if (fb.notes) fbBits.push(`"${escapeHtml(fb.notes)}"`);
-      if (fbBits.length) html += `<div class="session-feedback-preview">${fbBits.join(' · ')}</div>`;
-      if (fb.actual) {
-        html += `<div class="session-feedback-preview"><span class="feedback-rpe">Actual</span> · ${escapeHtml(describeActual(fb.actual))}</div>`;
-      }
-    }
-
-    if (!isRest) {
-      html += `<div class="session-card-actions">`;
-      if (!isDone) {
-        html += `<button class="session-action-btn primary" onclick="openFeedbackModal('${s.id}')">✓ Log Session</button>`;
-      } else {
-        html += `<span class="session-logged-badge">✓ Logged</span>`;
-        html += `<button class="session-action-btn" onclick="openFeedbackModal('${s.id}')">Edit</button>`;
-      }
-      html += `<button class="session-action-btn" onclick="openEditModal('${s.id}')">✎ Edit</button>`;
-      html += `<button class="session-action-btn" onclick="chatAboutSession('${s.id}')">Ask coach</button>`;
-      html += `</div>`;
-    }
-
-    html += `</div>`;
-    return html;
+    return `<section class="ses${s.date === today ? ' now' : ''}${rest ? ' rest' : ''}">
+      <button class="ses-head" data-id="${esc(id).replace(/"/g, '&quot;')}" aria-expanded="${isOpen}" onclick="toggleSession(this.dataset.id)">
+        <span class="ses-day">${d ? `${d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })}<b>${d.getUTCDate()}</b>` : esc(s.day || '')}</span>
+        <span><span class="ses-type">${esc(s.type || 'Session')}</span>${sub}</span>
+        <span class="ses-tag ${tone}">${tag}</span>
+      </button>${body}</section>`;
   };
 
-  let html = upcoming.map(renderCard).join('');
-  if (history.length) {
-    html += `<div class="date-divider">History</div>`;
-    html += history.map(renderCard).join('');
-  }
+  document.getElementById('scheduleContent').innerHTML = week.map(card).join('')
+    + (earlier.length ? `<h3 class="ses-old">Earlier</h3>${earlier.map(card).join('')}` : '');
 
-  el.innerHTML = html;
-
-  const completed = trainingPlan.filter(s => sessionFeedback[s.id]).length;
+  const shown = week.length ? week : earlier;
+  const work = shown.filter(s => s.intensity !== 'rest');
+  const first = shown[0]?.date, last = shown[shown.length - 1]?.date;
+  const range = [first, last].sort();
   document.getElementById('scheduleMeta').textContent =
-    `Week of ${formatSessionDate(trainingPlan[0]?.date)} — ${completed}/${trainingPlan.filter(s => s.intensity !== 'rest').length} sessions logged`;
+    `${work.filter(s => sessionFeedback[s.id]).length} of ${work.length} sessions done, ${formatSessionDate(range[0])} to ${formatSessionDate(range[1])}`;
+  document.getElementById('scheduleBar').innerHTML = `<div class="ses-bar" aria-hidden="true">${work.map(s =>
+    `<i class="${sessionFeedback[s.id] ? 'done' : s.date === today ? 'now' : ''}"></i>`).join('')}</div>`;
 }
 
 function formatSessionDate(dateStr) {
@@ -6902,7 +6902,7 @@ function applyPendingProposal() {
   saveChat();
   savePlan();
   saveProposalState();
-  document.getElementById('generateBtn').textContent = '↺ Regenerate';
+  document.getElementById('generateBtn').textContent = 'New plan';
   document.getElementById('adaptBtn').style.display = '';
   if (currentTab === 'schedule') renderSchedule();
   if (currentTab === 'bands') renderResistanceLib();
@@ -7012,6 +7012,7 @@ function renderProposalSurfaces() {
   if (undo) undo.style.display = coachSnapshots.length ? '' : 'none';
   if (typeof renderDashboard === 'function') renderDashboard();
   if (currentTab === 'body') renderBody();
+  if (currentTab === 'schedule') renderSchedule();
 }
 
 // A quiet review: one line, no card, nothing to act on.
@@ -7816,7 +7817,7 @@ function applyScheduleAdd(sessions) {
   });
   trainingPlan.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   savePlan();
-  document.getElementById('generateBtn').textContent = '↺ Regenerate';
+  document.getElementById('generateBtn').textContent = 'New plan';
   document.getElementById('adaptBtn').style.display = '';
   if (currentTab === 'schedule') renderSchedule();
   renderDashboard();
@@ -7912,7 +7913,7 @@ function applyScheduleSet(plan) {
   sessionFeedback = {};
   adaptationNotes = {};
   savePlan();
-  document.getElementById('generateBtn').textContent = '↺ Regenerate';
+  document.getElementById('generateBtn').textContent = 'New plan';
   document.getElementById('adaptBtn').style.display = '';
   if (currentTab === 'schedule') renderSchedule();
   renderDashboard();
@@ -8175,11 +8176,11 @@ function autoResize(el) {
 function showToast(msg, warn = false) {
   const t = document.createElement('div');
   t.style.cssText = `
-    position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+    position:fixed; bottom:calc(80px + env(safe-area-inset-bottom, 0px)); left:16px; right:16px; margin:0 auto; width:fit-content; max-width:calc(100vw - 32px);
     background:${warn ? '#D64A3A' : '#16140F'}; color:#fff;
     padding:8px 16px; border-radius:20px; font-size:12px; font-weight:600;
     font-family:'Bricolage Grotesque',sans-serif; z-index:999; animation:slideIn 0.2s ease;
-    white-space:nowrap;
+    text-align:center;
   `;
   t.textContent = msg;
   document.body.appendChild(t);
