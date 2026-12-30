@@ -99,3 +99,11 @@ test('sessions older than the 5-week window are ignored', () => {
   const hs = M.weeklyHardSets([entry('2026-09-01', [row([{ reps: 12, rir: 1 }])])], TODAY);
   assert.equal(hs.ratedSets, 0);
 });
+
+test('coverage: neglected first, then least worked, and null when all are covered', () => {
+  const MC = globalThis.MuscleCore;
+  const all = Object.fromEntries(MC.MUSCLES.map(m => [m, 2]));
+  assert.deepEqual(MC.coverage({ week: all, neglected: [] }), { covered: 11, next: null });
+  assert.deepEqual(MC.coverage({ week: { ...all, chest: 0, triceps: 0 }, neglected: [] }), { covered: 9, next: 'chest' });
+  assert.equal(MC.coverage({ week: { ...all, chest: 0, triceps: 1 }, neglected: ['triceps'] }).next, 'triceps');
+});

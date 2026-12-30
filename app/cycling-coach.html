@@ -6,7 +6,15 @@
 <title>Cycling Coach</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Space+Grotesk:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;450;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Space+Grotesk:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;450;500;600&display=swap" rel="stylesheet">
+<script id="themeBoot">
+  // Before first paint, so a dark-theme phone never flashes white.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('cyclingCoachTheme'); } catch (e) {}
+    document.documentElement.dataset.theme = t === 'light' ? 'light' : 'dark';
+  })();
+</script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,8 +27,8 @@
     --accent: #2E5BD8;      /* cobalt */
     --accent-dim: #234FBF;  /* deep cobalt for text on light */
     --text: #1a1812;        /* warm near-black */
-    --text-muted: #8c8676;  /* warm grey */
-    --text-mid: #6b6557;    /* mid warm grey */
+    --text-muted: #6b6557;  /* warm grey, 5.2:1 on --bg */
+    --text-mid: #5f594c;    /* mid warm grey */
     --coach-bubble: #ffffff;/* coach bubble white */
     --user-bubble: #2E5BD8; /* user bubble cobalt */
     --user-text: #ffffff;   /* text on cobalt */
@@ -39,10 +47,25 @@
     --pos: oklch(44% 0.02 265);        /* positive deltas — neutral, not green */
     --neg: oklch(55% 0.18 30);         /* negative deltas / warnings */
     --ink: oklch(17% 0.012 265);       /* editorial display ink */
-    --meta: oklch(56% 0.01 265);       /* faint meta text */
+    --meta: oklch(48% 0.01 265);       /* faint meta text */
     --label: oklch(46% 0.012 265);     /* uppercase labels */
     --hair: oklch(89% 0.005 95);       /* editorial hairline */
     --inset: oklch(99% 0.003 95);      /* inset panels */
+    /* Today cards, muscle map, and the few shades that differ by theme */
+    --card: #ffffff;
+    --hero: var(--acc);
+    --hero-ink: #ffffff;
+    --hero-mid: #dfe7ff;
+    --track: #e6e0d3;
+    --lift: #e27a12;                   /* strength on the muscle map */
+    --ride: #2E5BD8;                   /* riding on the muscle map */
+    --mu-base: #ddd7ca;
+    --mu-idle: #c5beaf;
+    --mu-line: #ffffff;
+    --heat-zero: #faf8f2;
+    --warn-ink: #8a4a0c;                /* warning TEXT; --warn is for fills */
+    --warn-soft: #f6dcbf;
+    --acc-soft: #d4def7;
   }
 
   body {
@@ -84,20 +107,24 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
+  /* The real state of the last syncs (paintSyncStatus), not decoration. Opens the sync sheet. */
   .header-status {
-    font-size: 11px;
-    color: var(--label);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    display: flex; align-items: center; gap: 6px;
-    margin-top: 3px;
+    font: 500 13px 'Inter', -apple-system, sans-serif;
+    color: var(--text-mid);
+    background: none; border: none; padding: 4px 0;
+    display: flex; align-items: center; gap: 7px;
+    cursor: pointer;
+    text-align: left;
   }
   .status-dot {
-    width: 6px; height: 6px;
+    width: 8px; height: 8px;
     border-radius: 50%;
-    background: var(--pos);
-    animation: pulse 2.4s infinite;
+    background: var(--text-muted);
+    flex-shrink: 0;
   }
+  .status-dot.ok { background: var(--good); }
+  .status-dot.fail { background: var(--danger); }
+  .status-dot.busy { background: var(--warn); animation: pulse 1.2s infinite; }
   @keyframes pulse {
     0%, 100% { opacity: 1; }
     50% { opacity: 0.4; }
@@ -106,18 +133,15 @@
   .header-actions { display: flex; gap: 8px; align-items: center; }
 
   .data-panel-toggle {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-mid);
-    background: none;
+    font: 600 13px 'Inter', -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--surface2);
     border: 1px solid var(--hair);
-    padding: 8px 14px;
-    border-radius: 0;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 22px;
     cursor: pointer;
-    transition: all 0.15s;
+    white-space: nowrap;
   }
   .data-panel-toggle:hover { color: var(--acc-deep); border-color: var(--acc-deep); }
 
@@ -176,13 +200,13 @@
   }
 
   /* Coach memory — durable facts shown in the My Data panel, editable by the athlete. */
-  .notes-hint { font-size: 10px; line-height: 1.5; color: var(--text-muted); margin: -2px 0 8px; }
+  .notes-hint { font-size: 12px; line-height: 1.5; color: var(--text-muted); margin: -2px 0 8px; }
   .note-row { display: flex; align-items: flex-start; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--border); }
   .note-row:last-of-type { border-bottom: none; }
   .note-text { flex: 1; font-size: 11px; line-height: 1.45; color: var(--text-mid); }
   .note-del { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 1px 3px; flex-shrink: 0; }
   .note-del:hover { color: var(--danger); }
-  .notes-empty { font-size: 10px; color: var(--text-muted); font-style: italic; padding: 4px 0; }
+  .notes-empty { font-size: 12px; color: var(--text-muted); font-style: italic; padding: 4px 0; }
 
   .metric-row {
     display: flex;
@@ -195,7 +219,7 @@
   .metric-label { color: var(--text-mid); }
   .metric-value { color: var(--text); font-weight: 500; }
   .metric-value.good { color: var(--accent); }
-  .metric-value.warn { color: var(--warn); }
+  .metric-value.warn { color: var(--warn-ink); }
   .metric-value.bad { color: var(--danger); }
 
   .data-textarea {
@@ -300,6 +324,62 @@
   .tab-btn:first-of-type { margin-left: 4px; }
   .tab-btn:hover { color: var(--text); }
   .tab-btn.active { background: none; color: var(--acc-deep); border-bottom-color: var(--acc-deep); }
+  .tab-btn svg, .more-sheet svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .tab-btn svg, .tab-more { display: none; }
+  .tab-btn:focus-visible, .header-status:focus-visible, .td-btn:focus-visible, .td-link:focus-visible,
+  .gen-btn:focus-visible, .ses-head:focus-visible, .more-sheet button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* Phone: the same bar becomes a bottom bar of five. Routes, Strength and Body move into
+     the More sheet (openMoreSheet) so nothing is off screen. */
+  @media (max-width: 720px) {
+    .tab-bar {
+      order: 9;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+      padding: 0 4px env(safe-area-inset-bottom, 0px);
+      border-bottom: none;
+      border-top: 1px solid var(--hair);
+      overflow: visible;
+    }
+    .tab-bar > .tab-sub { display: none; }
+    .tab-bar > .tab-btn:not(.tab-sub) {
+      display: grid; justify-items: center; align-content: center; gap: 3px;
+      height: 62px; margin: 0; padding: 0;
+      border: none;
+      font: 500 13px 'Inter', -apple-system, sans-serif;
+      letter-spacing: 0; text-transform: none;
+      color: var(--text-mid);
+    }
+    .tab-bar > .tab-btn.active { color: var(--acc-deep); font-weight: 600; }
+    .tab-btn svg { display: block; }
+  }
+
+  .more-sheet {
+    width: 100%; max-width: 560px;
+    margin: auto auto 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface); color: var(--ink);
+    border: 1px solid var(--hair); border-radius: 22px 22px 0 0;
+  }
+  .more-sheet::backdrop { background: rgba(0,0,0,0.55); }
+  .more-sheet h2 { font: 700 30px/1 'Barlow Condensed', sans-serif; margin-bottom: 14px; }
+  .more-sheet button {
+    display: flex; align-items: center; gap: 14px;
+    width: 100%; min-height: 56px; padding: 0 16px; margin-bottom: 8px;
+    font: 600 15px 'Inter', -apple-system, sans-serif;
+    color: var(--ink); background: var(--surface2);
+    border: 1px solid var(--hair); border-radius: 14px;
+    cursor: pointer;
+  }
+  .more-sheet button.close { justify-content: center; min-height: 44px; border-radius: 22px; margin: 6px 0 0; }
+
+  .sync-row { display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--hair); font: 500 15px/1.4 'Inter', -apple-system, sans-serif; }
+  .sync-row p { flex: 1; min-width: 0; }
+  .sync-row small { display: block; font-size: 13px; font-weight: 400; color: var(--text-mid); }
+  .more-sheet .sync-row button { width: auto; min-height: 44px; margin: 0; padding: 0 18px; border-radius: 22px; }
+  .chat-tools { display: flex; justify-content: flex-end; padding: 0 16px; flex-shrink: 0; }
+  .chat-tools.hidden { display: none; }
 
   /* CHAT AREA */
   .chat-area {
@@ -408,8 +488,8 @@
     border-radius: 3px;
     margin: 2px 2px 2px 0;
   }
-  .tag.good { background: rgba(255,90,31,0.12); color: var(--accent); border: 1px solid rgba(255,90,31,0.32); }
-  .tag.warn { background: rgba(224,137,43,0.14); color: var(--warn); border: 1px solid rgba(224,137,43,0.35); }
+  .tag.good { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent); }
+  .tag.warn { background: rgba(224,137,43,0.14); color: var(--warn-ink); border: 1px solid rgba(224,137,43,0.35); }
   .tag.bad { background: rgba(214,74,58,0.12); color: var(--danger); border: 1px solid rgba(214,74,58,0.35); }
 
   /* TYPING INDICATOR */
@@ -625,37 +705,29 @@
     gap: 12px;
     margin-bottom: 22px;
   }
-  .schedule-header-left h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(28px, 4.2vw, 46px);
-    font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1;
+  .schedule-header-left h2, .bands-header h2 {
+    font: 700 clamp(38px, 4.6vw, 48px)/1 'Barlow Condensed', sans-serif;
     color: var(--ink);
   }
-  .schedule-header-left p {
-    font-size: 12.5px;
-    color: var(--meta);
-    margin-top: 10px;
+  .schedule-header-left p, .bands-header p {
+    font: 14px/1.5 'Inter', -apple-system, sans-serif;
+    color: var(--text-mid);
+    margin-top: 8px;
     max-width: 640px;
   }
   .schedule-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
   .gen-btn {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 11px;
-    font-weight: 600;
-    padding: 11px 20px;
-    border-radius: 0;
+    font: 600 14px 'Inter', -apple-system, sans-serif;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 22px;
     border: 1px solid transparent;
     cursor: pointer;
-    transition: all 0.15s;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
   }
-  .gen-btn.primary { background: var(--acc); color: var(--on-acc); border-color: var(--acc); }
+  .gen-btn.primary { background: var(--accent); color: var(--on-acc); border-color: var(--accent); }
   .gen-btn.primary:hover { filter: brightness(1.06); }
-  .gen-btn.secondary { background: none; border: 1px solid var(--hair); color: var(--text-mid); }
+  .gen-btn.secondary { background: var(--surface2); border: 1px solid var(--hair); color: var(--ink); }
   .gen-btn.secondary:hover { border-color: var(--acc-deep); color: var(--acc-deep); }
   .gen-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -677,147 +749,47 @@
     line-height: 1.6;
   }
 
-  .session-card {
-    background: var(--surface);
-    border: 1px solid var(--hair);
-    border-radius: 6px;
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    transition: border-color 0.15s;
-    animation: slideIn 0.2s ease;
+  /* Training: the week in day order, one card open at a time (renderSchedule). */
+  #scheduleView > * { width: 100%; max-width: 720px; margin-inline: auto; flex-shrink: 0; }
+  #scheduleView .schedule-header { display: block; margin-bottom: 6px; }
+  #scheduleView .schedule-header-actions { margin-top: 6px; }
+  #scheduleView.no-plan :is(#adaptBtn, #exportBtn) { display: none !important; }
+  #scheduleView.no-plan .schedule-header-actions { justify-content: center; }
+  #scheduleView .schedule-empty { padding: 32px 20px 12px; }
+  #scheduleView .schedule-empty p { font-size: 15px; max-width: 320px; }
+  .ses-bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; margin-top: 16px; }
+  .ses-bar i { height: 7px; border-radius: 4px; background: var(--track); }
+  .ses-bar .done { background: var(--good); }
+  .ses-bar .now { background: var(--accent); }
+  #scheduleContent { display: flex; flex-direction: column; gap: 10px; font-family: 'Inter', -apple-system, sans-serif; }
+  .ses { background: var(--card); border: 1px solid var(--hair); border-radius: 18px; color: var(--ink); }
+  .ses.now { border: 2px solid var(--accent); }
+  .ses.rest { background: none; border-color: transparent; }
+  .ses-head {
+    display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+    width: 100%; min-height: 74px; padding: 10px 16px;
+    background: none; border: none; border-radius: 18px;
+    font: 14px/1.35 'Inter', -apple-system, sans-serif;
+    color: var(--text-mid); text-align: left; cursor: pointer;
   }
-  .session-card:hover { border-color: var(--acc-deep); }
-  .session-card.completed { opacity: 0.6; }
-  .session-card.rest-day { background: oklch(95% 0.006 95); border-color: oklch(91% 0.005 95); }
-  .session-card.today { border-color: var(--acc); background: linear-gradient(120deg, var(--acc-wash), transparent 55%); }
-
-  .session-card-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .session-day-badge {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-  .session-day-badge.today { color: var(--accent); }
-
-  .session-intensity-dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    margin-top: 2px;
-    flex-shrink: 0;
-  }
-  .session-intensity-dot.low { background: var(--good); }
-  .session-intensity-dot.medium { background: var(--warn); }
-  .session-intensity-dot.high { background: var(--danger); }
-  .session-intensity-dot.rest { background: var(--text-muted); }
-
-  .session-type {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-    flex: 1;
-    margin-top: 4px;
-  }
-
-  .session-meta {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  .session-meta-pill {
-    font-size: 10px;
-    padding: 2px 8px;
-    border-radius: 3px;
-    background: var(--surface2);
-    color: var(--text-mid);
-    border: 1px solid var(--border);
-  }
-  .session-meta-pill.duration { color: var(--text); }
-
-  .session-desc {
-    font-size: 12px;
-    color: var(--text-mid);
-    line-height: 1.6;
-  }
-
-  .session-tips {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .session-tip {
-    font-size: 11px;
-    color: var(--text-muted);
-    display: flex;
-    gap: 6px;
-    align-items: baseline;
-  }
-  .session-tip::before { content: '→'; color: var(--accent); flex-shrink: 0; }
-
-  .session-card-actions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .session-action-btn {
-    font-family: 'DM Mono', monospace;
-    font-size: 11px;
-    padding: 6px 12px;
-    border-radius: 4px;
-    border: 1px solid var(--border);
-    background: var(--surface2);
-    color: var(--text-mid);
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .session-action-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .session-action-btn.primary {
-    background: var(--accent);
-    color: var(--user-text);
-    border-color: var(--accent);
-    font-weight: 500;
-  }
-  .session-action-btn.primary:hover { opacity: 0.85; }
-  .session-logged-badge {
-    font-size: 10px;
-    color: var(--accent);
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-  }
-  .session-feedback-preview {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 11px;
-    color: var(--text-mid);
-    line-height: 1.5;
-  }
-  .feedback-rpe {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-weight: 700;
-    color: var(--text);
-  }
+  .ses.rest .ses-head { min-height: 48px; padding-block: 4px; }
+  .ses-day b { display: block; font-size: 17px; font-weight: 600; color: var(--ink); }
+  .ses-type { display: block; font: 700 26px/1.05 'Barlow Condensed', sans-serif; color: var(--ink); overflow-wrap: anywhere; }
+  .ses.rest .ses-type { font: 500 15px 'Inter', -apple-system, sans-serif; color: var(--text-mid); }
+  .ses-tag { font-weight: 500; white-space: nowrap; }
+  .ses-tag.done { color: var(--good); }
+  .ses-tag.now { color: var(--acc-deep); }
+  .ses-tag.miss { color: var(--warn-ink); }
+  .ses-body { display: flex; flex-direction: column; gap: 10px; padding: 0 16px 16px 72px; font-size: 14.5px; line-height: 1.55; color: var(--text-mid); overflow-wrap: anywhere; }
+  .ses-body b { color: var(--ink); font-weight: 600; }
+  .ses-body ul { padding-left: 18px; }
+  .ses-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .ses-old { font: 700 24px/1 'Barlow Condensed', sans-serif; color: var(--ink); margin-top: 18px; }
 
   /* adaptation note */
   .adaptation-note {
-    background: rgba(255,90,31,0.07);
-    border: 1px solid rgba(255,90,31,0.22);
+    background: color-mix(in srgb, var(--accent) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
     border-radius: 6px;
     padding: 8px 12px;
     font-size: 11px;
@@ -841,14 +813,6 @@
   .bands-view::-webkit-scrollbar { width: 4px; }
   .bands-view::-webkit-scrollbar-track { background: transparent; }
   .bands-view::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
-
-  .bands-header h2 {
-    font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 15px;
-    font-weight: 800;
-    color: var(--text);
-  }
-  .bands-header p { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
 
   .bands-category-row {
     display: flex;
@@ -1156,7 +1120,7 @@
     transition: all 0.15s;
   }
   .feel-chip:hover { border-color: var(--accent); color: var(--accent); }
-  .feel-chip.selected { background: rgba(255,90,31,0.12); border-color: rgba(255,90,31,0.4); color: var(--accent); }
+  .feel-chip.selected { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent); }
 
   .modal-actions {
     display: flex;
@@ -1168,7 +1132,7 @@
   .spinner {
     display: inline-block;
     width: 12px; height: 12px;
-    border: 2px solid rgba(255,90,31,0.3);
+    border: 2px solid color-mix(in srgb, var(--accent) 30%, transparent);
     border-top-color: var(--accent);
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
@@ -1190,7 +1154,7 @@
   .dash-greeting .accent { color:var(--accent); }
   .dash-date { font-family:'DM Mono',monospace; font-size:11px; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); white-space:nowrap; flex-shrink:0; }
 
-  .dash-card { background:var(--surface); border:1px solid var(--hair); border-radius:6px; padding:24px; }
+  .dash-card { background:var(--surface); border:1px solid var(--hair); border-radius:18px; padding:24px; }
   .dash-card-label { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; color:var(--label); }
 
   /* Morning briefing — generated once on the first open of each day. Replaces the
@@ -1218,7 +1182,7 @@
   .vital-val .u { font-size:10px; color:var(--text-muted); font-weight:400; margin-left:1px; }
 
   .today-card { position:relative; overflow:hidden; background:var(--panel-dark); color:#F1EDE4; display:flex; flex-direction:column; }
-  .today-glow { position:absolute; right:-40px; bottom:-40px; width:170px; height:170px; border-radius:50%; background:radial-gradient(circle, rgba(255,90,31,0.28), transparent 70%); pointer-events:none; }
+  .today-glow { position:absolute; right:-40px; bottom:-40px; width:170px; height:170px; border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%); pointer-events:none; }
   .today-card.rest { background:var(--surface2); color:var(--text); border:1px solid var(--border); }
   .today-card.empty { background:var(--surface); color:var(--text); border:1px dashed var(--border); }
   .today-top { display:flex; align-items:center; justify-content:space-between; gap:10px; position:relative; }
@@ -1233,7 +1197,7 @@
   .today-desc { font-size:13px; line-height:1.55; color:#c4bdb0; margin-top:13px; max-width:460px; position:relative; }
   .today-card.rest .today-desc, .today-card.empty .today-desc { color:var(--text-mid); }
   .today-actions { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin-top:18px; position:relative; }
-  .dash-btn { font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:12px; border-radius:0; padding:12px 22px; border:1px solid transparent; cursor:pointer; transition:all 0.15s; letter-spacing:0.1em; text-transform:uppercase; }
+  .dash-btn { font:600 14px 'Inter',-apple-system,sans-serif; min-height:44px; border-radius:22px; padding:0 18px; border:1px solid transparent; cursor:pointer; }
   .dash-btn.primary { background:var(--accent); color:#fff; }
   .dash-btn.primary:hover { opacity:0.88; }
   .dash-btn.ghost { background:transparent; color:#e7e1d4; border:1px solid rgba(255,255,255,0.22); }
@@ -1257,7 +1221,7 @@
   .agenda-info { flex:1; min-width:0; }
   .agenda-type { font-family:'Bricolage Grotesque',sans-serif; font-weight:700; font-size:14px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .agenda-sub { font-family:'DM Mono',monospace; font-size:11px; color:var(--text-muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .agenda-badge { font-family:'DM Mono',monospace; font-size:10px; background:rgba(255,90,31,0.12); color:var(--accent); border-radius:7px; padding:4px 9px; flex-shrink:0; }
+  .agenda-badge { font-family:'DM Mono',monospace; font-size:10px; background:color-mix(in srgb, var(--accent) 12%, transparent); color:var(--accent); border-radius:7px; padding:4px 9px; flex-shrink:0; }
   .agenda-badge.done { background:var(--surface2); color:var(--good); }
 
   .glance-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
@@ -1272,96 +1236,116 @@
   .glance-temp { font-family:'Bricolage Grotesque',sans-serif; font-weight:800; font-size:42px; line-height:1; letter-spacing:-0.03em; color:#1a1812; }
   .glance-wx-meta { display:flex; flex-direction:column; gap:3px; font-family:'DM Mono',monospace; font-size:12px; color:#7a6a3e; }
 
-  /* ── EDITORIAL TODAY (design handoff) ───────────────────────── */
-  .ed-today { font-family:'Inter',-apple-system,sans-serif; font-feature-settings:"tnum" 1; color:var(--ink); max-width:1180px; margin:0 auto; }
-  .ed-hero { display:grid; grid-template-columns:auto 1fr; gap:40px; align-items:center; margin-bottom:20px; }
-  .ed-num { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(84px,13vw,168px); letter-spacing:-0.06em; line-height:0.78; color:var(--ink); }
-  .ed-num.nodata { font-size:clamp(40px,6vw,64px); color:var(--meta); letter-spacing:-0.02em; }
-  .ed-num-meta { display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin-top:16px; }
-  .ed-kicker { font-size:11px; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--label); }
-  .ed-kicker.faint { color:var(--meta); }
-  .ed-eyebrow { font-size:11px; font-weight:600; letter-spacing:0.16em; text-transform:uppercase; color:var(--meta); margin-bottom:16px; }
-  .ed-headline { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:clamp(30px,4.4vw,50px); letter-spacing:-0.04em; line-height:1.03; text-wrap:balance; margin-bottom:22px; }
-  .ed-headline .dim { color:var(--meta); }
-  .ed-btns { display:flex; gap:10px; flex-wrap:wrap; }
-  .ed-btn { font-family:'Inter',sans-serif; font-size:13px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; padding:14px 28px; border:1px solid var(--acc-deep); background:none; color:var(--acc-deep); cursor:pointer; border-radius:0; transition:all .15s; }
-  .ed-btn.primary { background:var(--acc); border-color:var(--acc); color:var(--on-acc); }
-  .ed-btn.primary:hover { filter:brightness(1.06); }
-  .ed-btn.ghost { border-color:var(--hair); color:var(--text-mid); font-weight:600; }
-  .ed-btn.ghost:hover { border-color:var(--acc-deep); color:var(--acc-deep); }
+  /* ── TODAY (card grid) ─────────────────────────── */
+  #dashboardContent { max-width:1220px; }
+  #dashboardContent .proposal-card { max-width:none; margin:0; }
+  .td, .mm { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:12px; color:var(--ink); font-family:'Inter',-apple-system,sans-serif; }
+  .td-c { background:var(--card); border:1px solid var(--hair); border-radius:18px; padding:18px 20px; display:flex; flex-direction:column; min-width:0; }
+  .td-k { display:flex; justify-content:space-between; gap:10px; font:12.5px 'DM Mono',monospace; color:var(--label); margin-bottom:12px; }
+  .td-n { font:700 58px/.9 'Barlow Condensed',sans-serif; font-variant-numeric:tabular-nums; }
+  .td-n small { font-size:24px; font-weight:600; color:var(--label); margin-left:6px; }
+  .td-title { font:700 34px/1.02 'Barlow Condensed',sans-serif; text-wrap:balance; overflow-wrap:anywhere; }
+  .td-target { font-size:15px; font-weight:600; margin-top:8px; }
+  .td-sub { font-size:14px; line-height:1.5; color:var(--text-mid); margin-top:8px; }
+  .td-center { text-align:center; }
+  .td-foot { margin-top:auto; padding-top:10px; }
+  .td-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:16px; }
+  .td-btn { font:600 14px 'Inter',sans-serif; min-height:44px; padding:0 18px; border-radius:22px; border:1px solid var(--hair); background:var(--surface2); color:var(--ink); cursor:pointer; }
+  .td-btn:hover { border-color:var(--accent); }
+  .td-btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-acc); }
+  .td-link { font:600 14px 'Inter',sans-serif; min-height:44px; padding:0; border:none; background:none; color:var(--accent-dim); text-align:left; cursor:pointer; }
+  .td button:focus-visible, .mm select:focus-visible, .data-panel-toggle:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
 
-  .ed-read { background:var(--acc); color:var(--on-acc); border-radius:4px; padding:30px 34px; margin-bottom:20px; display:grid; grid-template-columns:1fr 300px; gap:40px; align-items:center; }
-  .ed-read.solo { grid-template-columns:1fr; }
-  .ed-read-label { font-size:11px; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; opacity:0.6; margin-bottom:14px; }
-  .ed-read-body { font-size:21px; line-height:1.45; font-weight:450; letter-spacing:-0.015em; text-wrap:pretty; }
-  .ed-read-body b, .ed-read-body strong { font-weight:700; }
-  .ed-read-body p { margin:0 0 8px; } .ed-read-body p:last-child { margin:0; }
-  .ed-spark-head { display:flex; justify-content:space-between; font-size:11px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; opacity:0.6; margin-bottom:10px; }
-  .ed-spark svg { width:100%; height:60px; display:block; }
-  .ed-spark-foot { font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; opacity:0.6; margin-top:8px; }
+  .td-hero { grid-column:span 8; flex-direction:row; align-items:center; gap:32px; padding:26px 30px; background:var(--hero); color:var(--hero-ink); }
+  .td-hero .td-n { font-size:clamp(88px,12vw,148px); letter-spacing:-.02em; }
+  .td-rec { flex:0 0 auto; }
+  .td-status { margin-top:10px; font-size:14px; font-weight:500; }
+  .td-rec .td-btn { margin-top:12px; }
+  .td-date { font:12.5px 'DM Mono',monospace; color:var(--hero-mid); margin-bottom:8px; }
+  .td-call { min-width:0; }
+  .td-call h1 { font:700 clamp(30px,3.6vw,44px)/1 'Barlow Condensed',sans-serif; margin:0 0 12px; text-wrap:balance; }
+  .td-read { font-size:15px; line-height:1.55; color:var(--hero-mid); max-width:62ch; overflow-wrap:anywhere; }
+  .td-read b, .td-read strong { color:var(--hero-ink); }
+  .td-read .tag { color:var(--hero-ink); background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3); }
 
-  .ed-strip { display:grid; grid-template-columns:repeat(4,1fr); background:var(--surface); border:1px solid var(--hair); border-radius:6px; margin-bottom:20px; overflow:hidden; }
-  .ed-cell { padding:20px 24px; border-right:1px solid oklch(91% 0.005 95); }
-  .ed-cell:last-child { border-right:none; }
-  .ed-cell-label { font-size:11px; font-weight:600; letter-spacing:0.11em; text-transform:uppercase; color:var(--label); margin-bottom:12px; }
-  .ed-cell-row { display:flex; align-items:baseline; gap:8px; }
-  .ed-cell-val { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; letter-spacing:-0.02em; color:var(--ink); }
-  .ed-cell-delta { font-size:12.5px; font-weight:600; }
-  .ed-cell-delta.pos { color:var(--pos); } .ed-cell-delta.neg { color:var(--neg); }
-  .ed-cell-ctx { font-size:12px; color:var(--meta); margin-top:5px; }
-  .ed-cell-cta { font-size:12.5px; font-weight:600; color:var(--acc-deep); background:none; border:none; padding:0; cursor:pointer; margin-top:2px; }
+  .td-fail { grid-column:1/-1; gap:12px; border-color:var(--danger); }
+  @media (min-width: 901px) { .td-fail { order:-1; } } /* above the hero, so it doesn't split the first row */
+  .td-fail > div { display:flex; align-items:center; gap:12px; }
+  .td-fail p { flex:1; min-width:0; font-size:14px; line-height:1.45; color:var(--text-mid); }
+  .td-fail b { display:block; font-size:15px; font-weight:600; color:var(--ink); }
+  .td-week { grid-column:span 4; }
+  .td-ring { position:relative; width:164px; margin:auto; }
+  .td-ring svg { display:block; transform:rotate(-90deg); }
+  .td-ring > div { position:absolute; inset:0; display:grid; place-content:center; text-align:center; }
+  .td-ring .td-sub { margin-top:2px; }
 
-  .ed-lower { display:grid; grid-template-columns:1.55fr 1fr; gap:20px; align-items:start; }
-  .ed-panel { background:var(--surface); border:1px solid var(--hair); border-radius:6px; overflow:hidden; }
-  .ed-sess-top { padding:24px 28px 0; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
-  .ed-sess-label { font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--label); margin-bottom:12px; }
-  .ed-sess-title { font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; letter-spacing:-0.02em; color:var(--ink); }
-  .ed-sess-note { font-size:11.5px; color:var(--meta); text-align:right; max-width:180px; line-height:1.5; }
-  .ed-sess-chips { display:flex; gap:8px; flex-wrap:wrap; padding:16px 28px 0; }
-  .ed-chip { font-family:'Space Grotesk',sans-serif; font-size:12px; font-weight:600; letter-spacing:0.02em; color:var(--text-mid); background:var(--inset); border:1px solid var(--hair); border-radius:3px; padding:7px 12px; }
-  .ed-sess-desc { padding:16px 28px 0; font-size:14.5px; line-height:1.55; color:var(--text-mid); text-wrap:pretty; }
-  .ed-sess-actions { padding:20px 28px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  .ed-done { font-size:12.5px; font-weight:600; color:var(--pos); }
-  .ed-agenda { border-top:1px solid oklch(91% 0.005 95); margin-top:20px; padding:14px 28px 8px; }
-  .ed-agenda-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
-  .ed-agenda-meta { font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--meta); }
-  .ed-arow { display:grid; grid-template-columns:52px 4px 1fr auto; gap:14px; align-items:center; padding:11px 0; border-top:1px solid oklch(93% 0.004 95); cursor:pointer; transition:opacity .15s; }
-  .ed-arow:first-of-type { border-top:none; }
-  .ed-arow.done { opacity:0.5; } .ed-arow:hover { opacity:0.75; }
-  .ed-arow.is-today { background:linear-gradient(120deg, var(--acc-wash), transparent 60%); margin:0 -28px; padding:11px 28px; border-radius:4px; }
-  .ed-adate { text-align:left; }
-  .ed-adow { font-size:10px; font-weight:600; letter-spacing:0.06em; color:var(--meta); }
-  .ed-adnum { font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:17px; line-height:1; color:var(--ink); }
-  .ed-abar { width:4px; height:30px; border-radius:2px; background:var(--meta); }
-  .ed-abar.low { background:var(--acc); } .ed-abar.medium { background:var(--warn); } .ed-abar.high { background:var(--neg); } .ed-abar.rest { background:oklch(85% 0.006 95); }
-  .ed-atype { font-size:14px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ed-asub { font-size:12px; color:var(--meta); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
-  .ed-abadge { font-size:10px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--acc-deep); }
-  .ed-abadge.done { color:var(--pos); }
+  .td-sess { grid-column:span 5; }
+  .td-chk { grid-column:span 3; }
+  .td-body { grid-column:span 4; }
+  .td-seg-label { font-size:14px; font-weight:500; }
+  .td-seg { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:6px 0 14px; }
+  .td-seg button { min-height:44px; padding:0; border-radius:11px; border:1px solid var(--hair); background:var(--surface2); color:var(--text-mid); font:500 13px 'Inter',sans-serif; cursor:pointer; }
+  .td-seg button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--on-acc); font-weight:600; }
+  .td-figs { display:flex; justify-content:center; gap:24px; }
+  .td-figs svg { height:200px; }
 
-  .ed-coach { padding:24px; display:flex; flex-direction:column; min-height:360px; }
-  .ed-coach-head { display:flex; align-items:center; gap:10px; padding-bottom:18px; border-bottom:1px solid oklch(91% 0.005 95); margin-bottom:16px; }
-  .ed-coach-av { width:32px; height:32px; border-radius:50%; background:linear-gradient(140deg, var(--acc), var(--acc-deep)); flex-shrink:0; }
-  .ed-coach-name { font-size:13.5px; font-weight:600; color:var(--ink); }
-  .ed-coach-sub { display:flex; align-items:center; gap:5px; font-size:11.5px; color:var(--meta); margin-top:2px; }
-  .ed-coach-dot { width:5px; height:5px; border-radius:50%; background:var(--pos); }
-  .ed-coach-seed { font-size:13px; line-height:1.55; color:var(--text-mid); background:oklch(91% 0.005 95); border-radius:3px 13px 13px 13px; padding:12px 14px; margin-bottom:14px; }
-  .ed-replies { display:flex; flex-direction:column; gap:7px; margin-top:auto; }
-  .ed-reply { text-align:left; border:1px solid var(--hair); background:var(--inset); border-radius:11px; padding:10px 13px; font-size:12.5px; color:var(--text-mid); cursor:pointer; transition:all .15s; font-family:'Inter',sans-serif; }
-  .ed-reply:hover { border-color:var(--acc-deep); color:var(--ink); }
-  .ed-reply.solid { background:var(--acc); border-color:var(--acc); color:var(--on-acc); font-weight:600; text-align:center; letter-spacing:0.04em; }
+  .td-days { grid-column:1/-1; }
+  .td-d { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(118px,1fr); gap:8px; overflow-x:auto; padding:2px; }
+  .td-d button { text-align:left; border:1px solid var(--hair); border-radius:13px; padding:11px; background:none; color:var(--text-mid); font:13px/1.4 'Inter',sans-serif; cursor:pointer; display:flex; flex-direction:column; }
+  .td-d b { font:700 27px/1 'Barlow Condensed',sans-serif; color:var(--ink); margin:3px 0 9px; }
+  .td-d .td-dt { color:var(--ink); font-weight:500; overflow-wrap:anywhere; }
+  .td-d .td-dt i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; background:var(--track); }
+  .td-d .td-dt i.low { background:var(--good); } .td-d .td-dt i.medium { background:var(--warn); } .td-d .td-dt i.high { background:var(--danger); }
+  .td-d .done { background:var(--acc-wash); }
+  .td-d .now { border:2px solid var(--accent); padding:10px; }
+
+  .td-stats { grid-column:1/-1; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+  .td-stats .td-k { margin-bottom:6px; }
+  .td-stats .td-sub { margin-top:4px; font-size:13px; }
+  .td-v { font:700 30px/1 'Barlow Condensed',sans-serif; font-variant-numeric:tabular-nums; }
+  .td-fit { grid-column:span 5; }
+  .td-plot { width:100%; margin-top:14px; display:block; }
+  .td-wt { grid-column:span 3; }
+  .td-coach { grid-column:span 4; gap:8px; }
+  .td-coach .td-k { margin-bottom:4px; }
+  .td-coach .td-btn { text-align:left; }
+
+  /* ── MUSCLE MAP ── colours come from the theme, shading from muscle-figure.js */
+  .mu-fig { display:block; max-width:100%; }
+  .mu-base { fill:var(--mu-base); }
+  .mu { stroke:var(--mu-line); stroke-width:1; }
+  .mm { margin-bottom:14px; }
+  .mm-top { grid-column:1/-1; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px 20px; }
+  .mm-top h3 { font:700 34px/1.02 'Barlow Condensed',sans-serif; margin:0; text-wrap:balance; }
+  .mm-key { display:flex; gap:16px; font-size:13px; color:var(--text-mid); }
+  .mm-key i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; }
+  .mm-big { grid-column:span 7; flex-direction:row; justify-content:space-around; }
+  .mm-big svg { height:clamp(300px,46vh,440px); }
+  .mm-big .mu { cursor:pointer; }
+  .mm-big .mu:hover, .mm-big .mu.sel { stroke:var(--ink); stroke-width:2; }
+  .mm-pick { grid-column:span 5; }
+  .mm-pick select { min-height:44px; padding:0 12px; margin-bottom:18px; border-radius:11px; border:1px solid var(--hair); background:var(--surface2); color:var(--ink); font:500 15px 'Inter',sans-serif; }
+  .mm-ideas { margin-top:18px; }
+  .mm-warn { margin-top:auto; padding-top:16px; color:var(--warn-ink); }
+  .mm-week { grid-column:1/-1; }
+  .mm-days { display:grid; grid-template-columns:repeat(7,minmax(96px,1fr)); gap:6px; overflow-x:auto; padding:2px; }
+  .mm-day { display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; padding:10px 4px; border-radius:13px; font-size:13px; line-height:1.35; color:var(--text-mid); }
+  .mm-day b { color:var(--ink); font-weight:600; }
+  .mm-day svg { height:140px; }
+  .mm-day.now { outline:2px solid var(--accent); outline-offset:-2px; }
+  .mm-day.plan svg { opacity:.5; }
 
   @media (max-width: 900px) {
-    .ed-hero { grid-template-columns:1fr; gap:20px; }
-    .ed-read, .ed-lower { grid-template-columns:1fr; }
-    .ed-strip { grid-template-columns:1fr 1fr; }
-    .ed-cell:nth-child(2) { border-right:none; }
-    .ed-cell:nth-child(1), .ed-cell:nth-child(2) { border-bottom:1px solid oklch(91% 0.005 95); }
+    .td-hero, .td-week, .td-sess, .td-chk, .td-body, .td-fit, .td-wt, .td-coach, .mm-big, .mm-pick { grid-column:1/-1; }
+    .td-stats { grid-template-columns:1fr 1fr; }
   }
-  @media (max-width: 520px) {
-    .ed-strip { grid-template-columns:1fr; }
-    .ed-cell { border-right:none; border-bottom:1px solid oklch(91% 0.005 95); }
-    .ed-cell:last-child { border-bottom:none; }
+  @media (max-width: 600px) {
+    .dashboard-view { padding:14px 12px 32px; }
+    .td-hero { gap:18px; padding:20px; align-items:flex-start; }
+    .td-hero .td-n { font-size:80px; }
+    .td-status { max-width:84px; line-height:1.35; }
+    .td-c { padding:16px; }
+    .mm-big svg { height:300px; }
   }
 
   /* ── PERFORMANCE DASHBOARD (charts) ── */
@@ -1478,11 +1462,11 @@
   .chart-big .u { font-family:'Space Grotesk',sans-serif; font-size:13px; color:var(--meta); font-weight:500; margin-left:4px; }
   .chart-delta { font-family:'DM Mono',monospace; font-size:12px; padding:3px 8px; border-radius:7px; background:var(--surface2); color:var(--text-mid); }
   .chart-delta.good { background:rgba(46,125,82,0.1); color:var(--good); }
-  .chart-delta.warn { background:rgba(224,137,43,0.12); color:var(--warn); }
+  .chart-delta.warn { background:rgba(224,137,43,0.12); color:var(--warn-ink); }
   .chart-delta.bad  { background:rgba(214,74,58,0.1); color:var(--danger); }
   .chart-legend { display:flex; gap:14px; font-family:'DM Mono',monospace; font-size:11px; color:var(--text-muted); }
   .chart-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
-  .chart-note { font-family:'DM Mono',monospace; font-size:10px; color:var(--text-muted); margin-top:8px; }
+  .chart-note { font-family:'DM Mono',monospace; font-size:12px; color:var(--text-muted); margin-top:8px; }
   .ride-row { display:flex; align-items:baseline; justify-content:space-between; gap:16px; padding:9px 0; border-bottom:1px solid var(--hair); }
   .ride-row:last-of-type { border-bottom:none; }
   .ride-when { font-family:'DM Mono',monospace; font-size:12px; color:var(--ink); white-space:nowrap; }
@@ -1491,15 +1475,15 @@
   .ride-stats .lead { color:var(--ink); font-weight:600; }
 
   @media (max-width: 720px) {
+    .schedule-view, .charts-view, .routes-view, .bands-view { padding:18px 16px 28px; }
+    .ses-body { padding-left:16px; }
+    header { padding:10px 16px; }
     .dash-hero { grid-template-columns:1fr; }
     .glance-row { grid-template-columns:1fr; }
   }
 
   @media (max-width: 600px) {
     .data-panel { width: 85vw; max-width: 320px; }
-    /* Tighter tabs so most of them fit before the bar needs scrolling. */
-    .tab-bar { padding: 8px 10px; gap: 2px; }
-    .tab-btn { padding: 6px 2px; margin: 0 6px; letter-spacing: 0.1em; font-size: 11px; }
   }
   /* ── Coach proposal card ── thumb-sized: every tap target ≥ 44px tall. */
   .proposal-card { background:var(--surface); border:1.5px solid var(--accent); border-radius:14px; padding:14px 14px 12px; margin:12px 0; display:flex; flex-direction:column; gap:8px; max-width:640px; }
@@ -1533,6 +1517,38 @@
   .sees-list { display:flex; flex-direction:column; gap:6px; font-size:12px; line-height:1.45; }
   .sees-row b { font-weight:600; }
   .sees-row.faint { color:var(--text-muted); }
+
+  /* ── DARK THEME ── the default; the original warm-paper look is data-theme="light".
+     Mostly token swaps. The rules after the tokens cover shades the light theme
+     hardcodes. Accent fills carry dark text: white on this blue is too faint. */
+  [data-theme="dark"] {
+    color-scheme:dark;
+    --bg:#07090f; --surface:#11151f; --surface2:#1b2130; --border:#262d3e;
+    --accent:#6a92ff; --accent-dim:#8fadff; --text:#f3f5fb; --text-muted:#8f99b0; --text-mid:#aeb7ca;
+    --coach-bubble:#171c29; --user-bubble:#6a92ff; --user-text:#060b1c;
+    --danger:#ff7a6b; --warn:#f2b35b; --good:#54d69a; --panel-dark:#0c0f18; --band-easy:#7fb0ff;
+    --acc:#6a92ff; --on-acc:#060b1c; --acc-deep:#8fadff; --acc-wash:rgba(106,146,255,.16);
+    --pos:#54d69a; --neg:#ff7a6b; --ink:#f3f5fb; --meta:#8f99b0; --label:#a5aec2; --hair:#262d3e; --inset:#171c29;
+    --card:linear-gradient(160deg,#181e2c,#11151f 55%);
+    --hero:radial-gradient(640px 360px at 0 0,#2b57d9 0,transparent 75%),#11151f; --hero-ink:#f3f5fb; --hero-mid:#cdd6ee;
+    --track:#2a3246; --lift:#ff9d3c; --ride:#4d7cff; --mu-base:#2a3244; --mu-idle:#3a445a; --mu-line:#141926;
+    --heat-zero:#171c29; --warn-ink:#f2b35b; --warn-soft:#4a3820; --acc-soft:#263660;
+  }
+  [data-theme="dark"] body { background:radial-gradient(900px 520px at 12% -8%,#142c6e 0,transparent 70%),var(--bg); }
+  [data-theme="dark"] header, [data-theme="dark"] .tab-bar { background:rgba(11,14,23,.72); }
+  [data-theme="dark"] .td-status.b3 { color:var(--good); }
+  [data-theme="dark"] .td-status.b2 { color:var(--warn); }
+  [data-theme="dark"] .td-status.b1 { color:var(--danger); }
+  [data-theme="dark"] .hs-row.neglected .hs-name, [data-theme="dark"] .pc-flag, [data-theme="dark"] .bd-heat .tot.fell { color:var(--warn-ink); }
+  [data-theme="dark"] .pc-btn.primary, [data-theme="dark"] .dash-btn.primary, [data-theme="dark"] .bd-btn { color:var(--on-acc); }
+  [data-theme="dark"] .coach-undo { color:var(--text); }
+  [data-theme="dark"] .bd-spark, [data-theme="dark"] .bd-metrics .row { border-color:var(--hair); }
+  [data-theme="dark"] .bd-pill.good { background:rgba(84,214,154,.14); }
+  [data-theme="dark"] .bd-pill.watch, [data-theme="dark"] .bd-minis div.hot { color:var(--warn-ink); background:rgba(242,179,91,.14); }
+  [data-theme="dark"] .bd-bar .lbl { color:#060b1c; }
+  [data-theme="dark"] .bd-dark { border:1px solid var(--hair); }
+  [data-theme="dark"] .bd-heat .gap { background:repeating-linear-gradient(135deg,var(--surface2) 0 4px,transparent 4px 8px); }
+  [data-theme="dark"] .bd-heat .tot { border-left-color:var(--track); }
 </style>
 </head>
 <body>
@@ -1541,12 +1557,10 @@
   <div class="avatar"></div>
   <div class="header-info">
     <div class="header-name">Coach <span class="preview-badge" id="previewBadge" hidden>PREVIEW</span></div>
-    <div class="header-status">
-      <span class="status-dot"></span>
-      WHOOP · Strava
-    </div>
+    <button class="header-status" id="syncStatus" onclick="openSyncSheet()" aria-haspopup="dialog" aria-live="polite"><span class="status-dot"></span>Not synced</button>
   </div>
   <div class="header-actions">
+    <button class="data-panel-toggle" id="themeBtn" onclick="toggleTheme()">Light</button>
     <button class="data-panel-toggle" onclick="togglePanel()">My Data</button>
   </div>
 </header>
@@ -1561,7 +1575,7 @@
       <div>
         <div class="data-section-label" style="display:flex;align-items:center;justify-content:space-between;">
           <span>WHOOP Recovery</span>
-          <span id="whoop-sync-status" style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
+          <span id="whoop-sync-status" style="font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
         </div>
         <div class="metric-row">
           <span class="metric-label">Recovery Score</span>
@@ -1598,7 +1612,7 @@
       <div>
         <div class="data-section-label" style="display:flex;align-items:center;justify-content:space-between;">
           <span>Strava — Last 7 Days</span>
-          <span id="strava-sync-status" style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
+          <span id="strava-sync-status" style="font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
         </div>
         <div class="metric-row">
           <span class="metric-label">Last ride</span>
@@ -1627,7 +1641,7 @@
       <div>
         <div class="data-section-label" style="display:flex;align-items:center;justify-content:space-between;">
           <span>intervals.icu — Fitness &amp; Power</span>
-          <span id="intervals-sync-status" style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
+          <span id="intervals-sync-status" style="font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
         </div>
         <div class="metric-row">
           <span class="metric-label">Fitness (CTL)</span>
@@ -1668,7 +1682,7 @@
       <div>
         <div class="data-section-label" style="display:flex;align-items:center;justify-content:space-between;">
           <span>Weather — Next 48h</span>
-          <span id="weather-sync-status" style="font-size:10px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
+          <span id="weather-sync-status" style="font-size:12px;color:var(--text-muted);font-family:'DM Mono',monospace;font-weight:400;letter-spacing:0;text-transform:none;"></span>
         </div>
         <div class="metric-row">
           <span class="metric-label">Location</span>
@@ -1758,16 +1772,30 @@
   <div class="chat-area">
 
     <!-- TAB BAR -->
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tab-today" onclick="switchTab('today')">Today</button>
-      <button class="tab-btn" id="tab-charts" onclick="switchTab('charts')">Insights</button>
-      <button class="tab-btn" id="tab-chat" onclick="switchTab('chat')">Chat</button>
-      <button class="tab-btn" id="tab-schedule" onclick="switchTab('schedule')">Training</button>
-      <button class="tab-btn" id="tab-routes" onclick="switchTab('routes')">Routes</button>
-      <button class="tab-btn" id="tab-bands" onclick="switchTab('bands')">Strength</button>
-      <button class="tab-btn" id="tab-body" onclick="switchTab('body')">Body</button>
-      <button class="tab-btn" id="tab-clear" onclick="confirmClearChat()" style="margin-left:auto;font-size:10px;letter-spacing:0.1em;" title="Clear chat history">Clear</button>
-    </div>
+    <nav class="tab-bar" aria-label="Main">
+      <button class="tab-btn active" id="tab-today" onclick="switchTab('today')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Today</button>
+      <button class="tab-btn" id="tab-schedule" onclick="switchTab('schedule')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Training</button>
+      <button class="tab-btn" id="tab-chat" onclick="switchTab('chat')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg>Chat</button>
+      <button class="tab-btn" id="tab-charts" onclick="switchTab('charts')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg>Insights</button>
+      <button class="tab-btn tab-sub" id="tab-routes" onclick="switchTab('routes')">Routes</button>
+      <button class="tab-btn tab-sub" id="tab-bands" onclick="switchTab('bands')">Strength</button>
+      <button class="tab-btn tab-sub" id="tab-body" onclick="switchTab('body')">Body</button>
+      <button class="tab-btn tab-more" id="tab-more" onclick="openMoreSheet()" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.4"/></svg>More</button>
+    </nav>
+
+    <!-- Phone only: the tabs that don't fit the bottom bar -->
+    <dialog class="more-sheet" id="syncSheet" aria-labelledby="syncTitle" onclick="if(event.target===this)this.close()">
+      <h2 id="syncTitle">Sync</h2>
+      <div id="syncRows"></div>
+      <button class="close" onclick="document.getElementById('syncSheet').close()">Close</button>
+    </dialog>
+    <dialog class="more-sheet" id="moreSheet" aria-labelledby="moreTitle" onclick="if(event.target===this)this.close()">
+      <h2 id="moreTitle">More</h2>
+      <button onclick="fromMoreSheet('routes')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h7"/></svg>Routes</button>
+      <button onclick="fromMoreSheet('bands')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M6 7v10M9 5v14M15 5v14M18 7v10"/></svg>Strength</button>
+      <button onclick="fromMoreSheet('body')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M5 9h14M12 9v6M12 14l-3 7M12 14l3 7"/></svg>Body</button>
+      <button class="close" onclick="document.getElementById('moreSheet').close()">Close</button>
+    </dialog>
 
     <!-- TODAY DASHBOARD -->
     <div class="dashboard-view" id="dashboardView">
@@ -1786,6 +1814,7 @@
     </div>
 
     <!-- CHAT MESSAGES -->
+    <div class="chat-tools hidden" id="chatTools"><button class="td-link" onclick="confirmClearChat()">Clear chat</button></div>
     <div class="messages hidden" id="messages">
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">🚴‍♂️</div>
@@ -1807,25 +1836,26 @@
     </div>
 
     <!-- SCHEDULE VIEW -->
-    <div class="schedule-view hidden" id="scheduleView">
+    <div class="schedule-view hidden no-plan" id="scheduleView">
       <div class="schedule-header">
         <div class="schedule-header-left">
           <h2>This week</h2>
           <p id="scheduleMeta">Generate a plan based on your goal and current data.</p>
-        </div>
-        <div class="schedule-header-actions">
-          <button class="gen-btn secondary" id="undoCoachBtn" onclick="undoLastCoachChange()" style="display:none" title="Restore the plan from before the last applied coach change">↶ Undo</button>
-          <button class="gen-btn secondary" id="adaptBtn" onclick="adaptPlan()" style="display:none">Adapt plan</button>
-          <button class="gen-btn secondary" id="exportBtn" onclick="exportCalendar()" title="Download a .ics file to add this week to Apple/Google Calendar">Export</button>
-          <button class="gen-btn primary" id="generateBtn" onclick="generateSchedule()">Generate plan</button>
+          <div id="scheduleBar"></div>
         </div>
       </div>
       <div id="scheduleContent">
         <div class="schedule-empty">
-          <div class="schedule-empty-icon">📅</div>
-          <p>Set your goal in the data panel, then generate a personalised training week.</p>
-          <button class="gen-btn primary" onclick="generateSchedule()">Generate My Plan</button>
+          <p>Set your goal in My Data, then generate a personalised training week.</p>
         </div>
+      </div>
+      <!-- A waiting coach proposal shows here too, next to the week it changes -->
+      <div id="scheduleProposal"></div>
+      <div class="schedule-header-actions">
+        <button class="gen-btn secondary" id="undoCoachBtn" onclick="undoLastCoachChange()" style="display:none" title="Restore the plan from before the last applied coach change">Undo coach change</button>
+        <button class="gen-btn secondary" id="adaptBtn" onclick="adaptPlan()" style="display:none">Adapt plan</button>
+        <button class="gen-btn secondary" id="exportBtn" onclick="exportCalendar()" title="Download a .ics file to add this week to Apple/Google Calendar">Export</button>
+        <button class="gen-btn primary" id="generateBtn" onclick="generateSchedule()">Generate plan</button>
       </div>
     </div>
 
@@ -1835,6 +1865,9 @@
         <h2>Resistance Band Training</h2>
         <p>Your coach's sessions live here — or pick a focus area to generate one.</p>
       </div>
+
+      <!-- Muscle map — the same hard sets, drawn on a body, plus where riding went -->
+      <div id="muscleMapView"></div>
 
       <!-- Hard sets per muscle — the leading indicator next to the Hume lean-mass trend -->
       <div id="hardSetsView"></div>
@@ -1924,6 +1957,7 @@
 
     <div class="modal-actions">
       <button class="gen-btn secondary" onclick="closeFeedbackModal()">Cancel</button>
+      <button class="gen-btn secondary" id="removeRatingBtn" onclick="removeRating()">Remove</button>
       <button class="gen-btn primary" onclick="submitFeedback()">Save &amp; Adapt</button>
     </div>
   </div>
@@ -1964,6 +1998,8 @@
 <!-- Pure proposal/validation logic, shared with the tests (see shared/proposal-core.js). -->
 <script src="../shared/proposal-core.js"></script>
 <script src="../shared/muscle-core.js"></script>
+<script src="../shared/muscle-figure.js"></script>
+<script src="../shared/day-core.js"></script>
 <!-- Band/body-weight exercise text (MIT, hasaneyldrm/exercises-dataset) — deferred; only read lazily. -->
 <script src="../shared/exercise-lib.js" defer></script>
 <script>
@@ -2004,6 +2040,9 @@ const FTP_ZONES = [
 let conversationHistory = [];
 let panelOpen = false;
 let currentTab = 'today';
+let syncState = {};          // source → 'busy' | 'ok' | 'fail'; see setSync()
+let syncedAt = '';
+let _openSession = null;     // Training card that is open; null = today's, '' = none
 
 let trainingPlan = [];       // array of session objects
 let sessionFeedback = {};    // sessionId → { rpe, feel, notes }
@@ -2169,6 +2208,11 @@ const COACH_DATA_ALLOWLIST = {
     week: { label: 'this week', fields: MUSCLE_FIELDS }, avg: { label: '4-week average', fields: MUSCLE_FIELDS },
     ratedSets: 'rated sets', showAverages: 'enough data to average', neglected: { label: 'neglected muscles', list: true, maxItems: 20 },
   } },
+  week: { label: 'rides so far this week', fields: { rides: 'rides', minutes: 'minutes' } },
+  checkins: { label: 'morning check-ins (7 days)', items: { date: 'date', legs: 'legs', energy: 'energy' }, windowDays: 7, maxItems: 7 },
+  pastFeedback: { label: 'ratings from earlier weeks (last 10)', items: {
+    date: 'date', type: 'session', duration: 'planned minutes', intensity: 'intensity', rpe: 'RPE', feel: { label: 'how it felt', list: true, maxItems: 8 }, notes: 'notes',
+  }, windowDays: COACH_WINDOW_DAYS, maxItems: 10 },
   coachNotes: { label: 'coach notes (long-term memory)', list: true, maxItems: 40 },
   dismissals: { label: 'proposals you dismissed', items: {
     type: 'change', why: "coach's reason", at: 'when',
@@ -2178,7 +2222,42 @@ const COACH_DATA_ALLOWLIST = {
   }, maxItems: 12 },
 };
 // Not athlete data, but also in the prompt — listed so the My Data view is complete.
-const COACH_ALSO_SEES = ['your goal and FTP', "this plan's sessions with your logged RPE and actuals", 'the strength library', 'any pending coach proposal', 'the recent chat (last ~40 messages)'];
+const COACH_ALSO_SEES = ['your goal and FTP', 'your targets (rides a week, weight, FTP)', "this plan's sessions with your logged RPE and actuals", 'the strength library', 'any pending coach proposal', 'the recent chat (last ~40 messages)'];
+
+// The goal is no longer a single day to count down to. London → Brighton (13 Sep 2026)
+// was the last event-shaped goal, and the four charts that measured readiness for it
+// were removed with it. What replaced it came straight out of the data: in the 91 days
+// before this was set there were 29 riding days and two entirely blank weeks, so the
+// limiter was frequency, not threshold power. Hence a habit plus a number.
+//
+// `rideLoad` matters as much as `ridesPerWeek`: the median ride in the six weeks before
+// this was ~30 load (under an hour, easy), and four of those a week lands CTL at ~17 —
+// barely above where it started. Four rides of ~50 lands it near 29. The projection on
+// the fitness chart is built from both, so the chart shows the real ask.
+const GOAL = {
+  ridesPerWeek: 4,
+  rideLoad: 50,      // a solid hour, not a spin round the block
+  ftpTarget: 290,    // from ~269 estimated — a realistic 3-month ask at that consistency
+  since: '2026-09-13',
+  // Ski season, not an FTP block: the goal is to hold fitness and arrive lighter.
+  weightTargetKg: 95,
+  skiDate: '2027-03-01',  // the weight trend is projected to this date
+};
+const CTL_TIME_CONSTANT = 42;
+
+// ── THE ATHLETE'S OWN RECORD (shared/day-core.js) ──────────
+// feedbackLog outlives the plan: sessionFeedback is keyed to session ids and is cleared
+// when a week is replaced, so savePlan() archives every rating here first. checkins is
+// the morning legs/energy tap. Both are keyed by date and merge across devices.
+// Above init() like everything else renderDashboard() touches (TDZ).
+const DC = globalThis.DayCore || null;
+const MF = globalThis.MuscleFigure || null;
+let feedbackLog = [];
+let checkins = [];
+const FEEDBACK_LOG_KEY = 'cyclingCoachFeedbackLog';
+const CHECKINS_KEY = 'cyclingCoachCheckins';
+const THEME_KEY = 'cyclingCoachTheme';
+let _muscleSel = null; // muscle picked on the Strength map; null = whatever is next
 
 let feedbackTargetId = null; // which session we're logging
 
@@ -2333,6 +2412,8 @@ function buildStateBody() {
     coachNotes,
     resistance: resistanceLib,
     strengthLog,
+    feedbackLog,
+    checkins,
     pendingProposal,
     snapshots: coachSnapshots,
     dismissals: dismissedChanges,
@@ -2453,7 +2534,7 @@ function adoptServerState(s) {
       if (s.adaptations && typeof s.adaptations === 'object') adaptationNotes = s.adaptations;
       savePlan();
       if (trainingPlan.length) {
-        document.getElementById('generateBtn').textContent = '↺ Regenerate';
+        document.getElementById('generateBtn').textContent = 'New plan';
         document.getElementById('adaptBtn').style.display = '';
       }
       if (currentTab === 'schedule') renderSchedule();
@@ -2516,6 +2597,18 @@ function adoptServerState(s) {
       strengthLog = s.strengthLog.slice(-STRENGTH_MAX);
       localStorage.setItem(STRENGTH_KEY, JSON.stringify(strengthLog));
       if (currentTab === 'bands') renderResistanceLib();
+    }
+    // Ratings and check-ins only ever accumulate, so both sides are merged rather than
+    // one replacing the other. If that leaves us with more than the server has, push it.
+    if (DC) {
+      const mergedLog = DC.mergeFeedbackLog(s.feedbackLog, feedbackLog);
+      const mergedChecks = DC.mergeCheckins(s.checkins, checkins);
+      if (JSON.stringify(mergedLog) !== JSON.stringify(s.feedbackLog || [])
+        || JSON.stringify(mergedChecks) !== JSON.stringify(s.checkins || [])) keptLocal = true;
+      const changed = JSON.stringify([mergedLog, mergedChecks]) !== JSON.stringify([feedbackLog, checkins]);
+      feedbackLog = mergedLog;
+      checkins = mergedChecks;
+      if (changed) { persistDayRecord(); if (currentTab === 'today') renderDashboard(); }
     }
     // Coach proposals: a proposal applied or dismissed on the phone must disappear here
     // too, so 'in s' (null propagates) rather than a truthy check.
@@ -2584,7 +2677,9 @@ let _bodycompError = null;
   // Vercel branch previews live on *-git-<branch>-* hostnames; badge them before the
   // first state pull confirms it, so there is never a moment it looks like the real app.
   if (!IS_LOCAL && /-git-/.test(location.hostname)) markEnvironment('preview');
+  labelThemeBtn();
   buildRpeScale();
+  loadDayRecord(); // before the plan: a healed plan saves, and saving archives into this
   const saved = localStorage.getItem('cyclingCoachPlan');
   if (saved) {
     try {
@@ -2596,7 +2691,7 @@ let _bodycompError = null;
       // Persist a healed plan straight away so it also reaches the server.
       if (trainingPlan !== rawPlan) savePlan();
       if (trainingPlan.length) {
-        document.getElementById('generateBtn').textContent = '↺ Regenerate';
+        document.getElementById('generateBtn').textContent = 'New plan';
         document.getElementById('adaptBtn').style.display = '';
       }
     } catch(e) {}
@@ -2623,6 +2718,9 @@ let _bodycompError = null;
   loadResistance();
   loadStrengthLog();
   loadProposalState();
+
+  // Pick up ratings made before the feedback log existed.
+  if (archiveCurrentFeedback()) pushState();
 
   // Restore chat history
   const savedChat = localStorage.getItem('cyclingCoachChat');
@@ -2770,6 +2868,23 @@ function restoreBubble(role, text, time) {
 }
 
 // ── PANEL TOGGLE ───────────────────────────────────────────
+// Theme is per device (a phone in the sun and a desktop at night want different things).
+// The <head> script applies it before first paint; this only flips it.
+function currentTheme() { return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'; }
+function labelThemeBtn() {
+  const b = document.getElementById('themeBtn');
+  if (!b) return;
+  const other = currentTheme() === 'dark' ? 'Light' : 'Dark';
+  b.textContent = other;
+  b.setAttribute('aria-label', `Switch to ${other.toLowerCase()} theme`);
+}
+function toggleTheme() {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+  labelThemeBtn();
+}
+
 function togglePanel() {
   panelOpen = !panelOpen;
   const collapsed = document.getElementById('dataPanel').classList.toggle('collapsed', !panelOpen);
@@ -2782,14 +2897,11 @@ function switchTab(tab) {
   currentTab = tab;
   ['today','charts','chat','schedule','routes','bands','body'].forEach(t => {
     const b = document.getElementById(`tab-${t}`);
-    if (b) b.classList.toggle('active', t === tab);
+    if (!b) return;
+    b.classList.toggle('active', t === tab);
+    if (t === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  // The tab bar scrolls horizontally on narrow screens — keep the active tab visible
-  // when the switch came from code rather than a tap.
-  const activeBtn = document.getElementById(`tab-${tab}`);
-  if (activeBtn && activeBtn.scrollIntoView) {
-    activeBtn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-  }
+  document.getElementById('tab-more').classList.toggle('active', ['routes','bands','body'].includes(tab));
   document.getElementById('dashboardView').classList.toggle('hidden', tab !== 'today');
   document.getElementById('chartsView').classList.toggle('hidden', tab !== 'charts');
   document.getElementById('messages').classList.toggle('hidden', tab !== 'chat');
@@ -2798,11 +2910,12 @@ function switchTab(tab) {
   document.getElementById('bandsView').classList.toggle('hidden', tab !== 'bands');
   document.getElementById('bodyView').classList.toggle('hidden', tab !== 'body');
   document.getElementById('chatInputBar').style.display = tab === 'chat' ? '' : 'none';
+  document.getElementById('chatTools').classList.toggle('hidden', tab !== 'chat');
 
   if (tab === 'today') renderDashboard();
   if (tab === 'charts') renderCharts();
   if (tab === 'chat') scrollChatToLatest();
-  if (tab === 'schedule' && trainingPlan.length) renderSchedule();
+  if (tab === 'schedule') renderSchedule();
   if (tab === 'routes') { renderRoutes(); pullRoutes(); } // re-merge in case another device planned one
   if (tab === 'bands') renderResistanceLib();
   if (tab === 'body') {
@@ -2812,6 +2925,64 @@ function switchTab(tab) {
 }
 
 function switchTabTo(tab) { switchTab(tab); }
+
+function openMoreSheet() { document.getElementById('moreSheet').showModal(); }
+function fromMoreSheet(tab) { document.getElementById('moreSheet').close(); switchTab(tab); }
+
+// ── SYNC STATUS ────────────────────────────────────────────
+// One record of how each source's last sync went, behind the header dot and the
+// "didn't sync" card on Today. Functions, because init() starts the syncs.
+function setSync(name, state) {
+  const was = syncState[name];
+  syncState[name] = state;
+  if (state === 'ok') syncedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  paintSyncStatus();
+  // Only a failure (or its retry) changes Today by itself; a success redraws it anyway.
+  if ((state === 'fail' || was === 'fail') && currentTab === 'today') renderDashboard();
+}
+
+// Pure: {WHOOP:'ok', Strava:'fail'} → what the header says. A failure outranks a success.
+function syncSummary(state, at) {
+  const names = Object.keys(state), failed = names.filter(n => state[n] === 'fail');
+  if (names.some(n => state[n] === 'busy')) return { dot: 'busy', text: 'Syncing' };
+  if (failed.length) return { dot: 'fail', text: failed.length > 1 ? `${failed.length} syncs failed` : `${failed[0]} failed` };
+  if (names.length) return { dot: 'ok', text: at ? `Synced ${at}` : 'Synced' };
+  return { dot: '', text: 'Not synced' };
+}
+
+function paintSyncStatus() {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  const s = syncSummary(syncState, syncedAt);
+  el.innerHTML = `<span class="status-dot ${s.dot}"></span>${escapeHtml(s.text)}`;
+  const sheet = document.getElementById('syncSheet');
+  if (sheet && sheet.open) paintSyncSheet();
+}
+
+function openSyncSheet() {
+  paintSyncSheet();
+  document.getElementById('syncSheet').showModal();
+}
+function paintSyncSheet() {
+  const has = { WHOOP: athleteData.whoop, Strava: athleteData.strava, 'intervals.icu': athleteData.intervals, Weather: athleteData.weather };
+  const say = n => ({ ok: 'Up to date', busy: 'Syncing', fail: has[n] ? 'Didn’t sync. Showing the last numbers that loaded.' : 'Didn’t sync. No numbers yet.' })[syncState[n]] || 'Not synced yet';
+  document.getElementById('syncRows').innerHTML = Object.keys(has).map(n => `<div class="sync-row"><span class="status-dot ${syncState[n] || ''}"></span>
+    <p>${n}<small>${say(n)}</small></p>
+    ${syncState[n] === 'busy' ? '' : `<button onclick="retrySync('${n}')">${syncState[n] === 'fail' ? 'Try again' : 'Sync'}</button>`}</div>`).join('');
+}
+
+function retrySync(name) {
+  ({ WHOOP: () => syncWHOOP(true), Strava: () => syncStrava(true), 'intervals.icu': () => syncIntervals(true), Weather: () => syncWeather() })[name]();
+}
+
+function syncFailHtml() {
+  const has = { WHOOP: athleteData.whoop, Strava: athleteData.strava, 'intervals.icu': athleteData.intervals, Weather: athleteData.weather };
+  const failed = Object.keys(syncState).filter(n => syncState[n] === 'fail');
+  if (!failed.length) return '';
+  return `<section class="td-c td-fail" role="status">${failed.map(n => `<div><span class="status-dot fail"></span>
+    <p><b>${n} didn’t sync</b><span>${has[n] ? 'Showing the last numbers that loaded.' : 'No numbers from it yet.'}</span></p>
+    <button class="td-btn" onclick="retrySync('${n}')">Try again</button></div>`).join('')}</section>`;
+}
 
 // ── TODAY DASHBOARD ──────────────────────────────────
 function dashGreeting() {
@@ -2838,237 +3009,304 @@ function edSparkline(vals) {
   return { poly: pts.join(' '), lx, ly };
 }
 
+// ── Morning check-in ──────────────────────────────────────
+// Two taps. A tap redraws only this card and puts focus back on the button pressed.
+function tapCheckin(field, value) {
+  if (!DC) return;
+  checkins = DC.setCheckin(checkins, new Date().toISOString().slice(0, 10), field, value, Date.now());
+  persistDayRecord();
+  pushState();
+  const card = document.getElementById('checkinCard');
+  if (card) {
+    card.innerHTML = checkinInner();
+    card.querySelector(`[data-f="${field}"][data-v="${value}"]`)?.focus();
+  }
+}
+
+function checkinInner() {
+  const today = new Date().toISOString().slice(0, 10);
+  const c = checkins.find(x => x.date === today) || {};
+  const row = (field, label, words) => `
+    <div class="td-seg-label" id="ci-${field}">${label}</div>
+    <div class="td-seg" role="group" aria-labelledby="ci-${field}">${words.map((w, i) =>
+      `<button data-f="${field}" data-v="${i + 1}" aria-pressed="${c[field] === i + 1}" onclick="tapCheckin('${field}', ${i + 1})">${w}</button>`).join('')}</div>`;
+  const ts = trainingPlan.find(s => s.date === today);
+  const rough = c.legs === 1 || c.energy === 1;
+  const hard = ts && ['medium', 'high'].includes(ts.intensity) && !sessionFeedback[ts.id];
+  const foot = rough && hard
+    ? `<button class="td-btn" onclick="askAboutCheckin()">Ask coach to ease today</button>`
+    : `<div class="td-sub" aria-live="polite">${c.legs && c.energy ? 'Saved. Your coach will weigh this.' : 'Two taps. Your coach reads this next to WHOOP.'}</div>`;
+  return `<div class="td-k"><span>Check-in</span></div>${row('legs', 'Legs', DC.LEGS)}${row('energy', 'Energy', DC.ENERGY)}<div class="td-foot">${foot}</div>`;
+}
+
+function askAboutCheckin() {
+  const today = new Date().toISOString().slice(0, 10);
+  const c = checkins.find(x => x.date === today) || {};
+  const ts = trainingPlan.find(s => s.date === today);
+  const felt = [c.legs && `legs ${DC.legsWord(c.legs).toLowerCase()}`, c.energy && `energy ${DC.energyWord(c.energy).toLowerCase()}`].filter(Boolean).join(', ');
+  switchTab('chat');
+  sendMessage(`This morning: ${felt}. Should today's ${ts ? ts.type : 'session'} change?`);
+}
+
+// ── Today's cards ─────────────────────────────────────────
+// A function, not a const: renderDashboard() runs during init(), above this line.
+function tdHead(l, r) { return `<div class="td-k"><span>${l}</span>${r ? `<span>${r}</span>` : ''}</div>`; }
+
+// Rides this week against the target. Unknown (Strava not loaded) is not zero.
+function weekRingHtml(today) {
+  const wk = ridesThisWeek();
+  const left = 7 - ((new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7);
+  const head = tdHead('This week', left === 1 ? 'last day' : `${left} days left`);
+  if (!wk) return `${head}<div class="td-foot"><div class="td-sub">Sync Strava to count this week's rides.</div><button class="td-btn" onclick="syncStrava(true)">Sync Strava</button></div>`;
+  const goal = GOAL.ridesPerWeek, togo = Math.max(0, goal - wk.rides);
+  const end = new Date(Date.parse(weekStartOf(today) + 'T12:00:00Z') + 6 * 86400000).toISOString().slice(0, 10);
+  const rodeToday = athleteData.strava.history.some(r => r.date === today);
+  const next = trainingPlan.filter(s => DC && DC.isRideSession(s) && s.date >= today && !(s.date === today && rodeToday))
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+  const planned = next.filter(s => s.date <= end).length;
+  const day = s => (s.date === today ? 'today' : new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }));
+  const note = togo === 0 ? 'Target hit.'
+    : planned >= togo ? `${togo} to go, all planned. Next ride ${day(next[0])}.`
+    : planned ? `${togo} to go, only ${planned} planned. Next ride ${day(next[0])}.`
+    : `${togo} to go, none planned yet.`;
+  const pct = Math.min(100, (wk.rides / goal) * 100);
+  return `${head}
+    <div class="td-ring"><svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="51" fill="none" stroke="var(--track)" stroke-width="11"/>
+      ${pct ? `<circle cx="60" cy="60" r="51" fill="none" stroke="var(--accent)" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="${pct} 100"/>` : ''}
+    </svg><div><span class="td-n">${wk.rides}<small>of ${goal}</small></span><span class="td-sub">rides</span></div></div>
+    <div class="td-sub td-center">${note}</div>`;
+}
+
+function todaySessionHtml(ts, today) {
+  const esc = escapeHtml;
+  if (!trainingPlan.length) return `${tdHead('Today’s session')}<div class="td-title">No plan yet</div><div class="td-sub">Generate a training week from your goal and live data.</div>
+    <div class="td-row"><button class="td-btn primary" onclick="switchTab('schedule')">Generate plan</button></div>`;
+  if (!ts || ts.intensity === 'rest') return `${tdHead('Today’s session')}<div class="td-title">${ts ? esc(ts.type || 'Rest day') : 'Nothing planned'}</div>
+    <div class="td-sub">${ts && ts.description ? esc(ts.description) : 'Keep it easy, hydrate and stretch.'}</div>
+    <div class="td-row"><button class="td-btn" onclick="switchTab('chat')">Ask coach</button></div>`;
+  const done = sessionFeedback[ts.id];
+  const rated = done && done.rpe;
+  const state = rated ? `Logged, RPE ${done.rpe}` : done && done.actual ? 'Ridden, not rated' : (ts.duration > 0 ? `${ts.duration} min` : '');
+  return `${tdHead('Today’s session', state)}
+    <div class="td-title">${esc(ts.type)}</div>
+    ${ts.targets ? `<div class="td-target">${esc(ts.targets)}</div>` : ''}
+    ${ts.description ? `<div class="td-sub">${esc(ts.description)}</div>` : ''}
+    ${done && done.actual ? `<div class="td-sub">Actual: ${esc(describeActual(done.actual))}</div>` : ''}
+    <div class="td-row">
+      <button class="td-btn${rated ? '' : ' primary'}" onclick="openFeedbackModal('${esc(String(ts.id))}')">${rated ? 'Edit rating' : done ? 'Rate it' : 'Log session'}</button>
+      <button class="td-btn" onclick="chatAboutSession('${esc(String(ts.id))}')">Ask coach</button>
+      <button class="td-btn" onclick="switchTab('schedule')">See the week</button>
+    </div>`;
+}
+
+function weekPlanHtml(today) {
+  if (!trainingPlan.length) return '';
+  const esc = escapeHtml;
+  const days = [...trainingPlan].sort((a, b) => (a.date < b.date ? -1 : 1));
+  const logged = days.filter(s => sessionFeedback[s.id]).length;
+  const total = days.filter(s => s.intensity !== 'rest').length;
+  return `<section class="td-c td-days">${tdHead('Your plan', `${logged} of ${total} logged`)}<div class="td-d">${days.map(s => {
+    const d = new Date(s.date + 'T12:00:00Z');
+    const isDone = !!sessionFeedback[s.id];
+    return `<button class="${isDone ? 'done' : ''}${s.date === today ? ' now' : ''}" onclick="switchTab('schedule')">
+      <span>${d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })}${s.date === today ? ', today' : ''}</span><b>${d.getUTCDate()}</b>
+      <span class="td-dt"><i class="${esc(s.intensity || 'rest')}"></i>${esc(s.type)}</span>${s.duration > 0 ? `<span>${s.duration} min${isDone ? ', done' : ''}</span>` : ''}</button>`;
+  }).join('')}</div></section>`;
+}
+
+// Fitness now and where the target takes it. Without intervals.icu, 12 weeks of miles.
+function fitnessCardHtml() {
+  const iv = athleteData.intervals, st = athleteData.strava;
+  const trend = (iv && Array.isArray(iv.trend) ? iv.trend : []).filter(t => t.ctl != null).slice(-42);
+  if (trend.length >= 2) {
+    const now = trend[trend.length - 1].ctl;
+    const fwd = projectCtl(now, (GOAL.ridesPerWeek * GOAL.rideLoad) / 7, 84);
+    const end = fwd[fwd.length - 1];
+    const all = [...trend.map(t => t.ctl), ...fwd], lo = Math.min(...all), hi = Math.max(...all);
+    const x = i => 4 + (i / (all.length - 1)) * 290, y = v => 74 - ((v - lo) / ((hi - lo) || 1)) * 62;
+    const pt = (v, i) => `${x(i).toFixed(1)} ${y(v).toFixed(1)}`;
+    const n = trend.length;
+    return `${tdHead('Fitness', '12 weeks ahead')}<div class="td-n">${Math.round(now)}<small>to ${Math.round(end)}</small></div>
+      <svg class="td-plot" viewBox="0 0 300 80" role="img" aria-label="Fitness ${Math.round(now)} now, projected ${Math.round(end)} in 12 weeks">
+        <polyline points="${trend.map((t, i) => pt(t.ctl, i)).join(' ')}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
+        <polyline points="${[now, ...fwd].map((v, i) => pt(v, n - 1 + i)).join(' ')}" fill="none" stroke="var(--text-mid)" stroke-width="2" stroke-dasharray="4 5"/>
+        <circle cx="${x(n - 1).toFixed(1)}" cy="${y(now).toFixed(1)}" r="4.5" fill="var(--ink)"/></svg>
+      <div class="td-sub">If you ride ${GOAL.ridesPerWeek} times a week at about ${GOAL.rideLoad} load.</div>`;
+  }
+  if (st && Array.isArray(st.history) && st.history.length) {
+    const wk = weeklyRideStats(st.history, 12).map(w => w.totalMi), sp = edSparkline(wk);
+    if (sp) return `${tdHead('Riding', 'last 12 weeks')}<div class="td-n">${Math.round(wk.reduce((a, b) => a + b, 0))}<small>miles</small></div>
+      <svg class="td-plot" viewBox="0 0 300 60" aria-hidden="true"><polyline points="${sp.poly}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  }
+  return `${tdHead('Fitness')}<div class="td-sub">Sync intervals.icu to see where your riding takes you.</div>`;
+}
+
 function renderDashboard() {
   const el = document.getElementById('dashboardContent');
   if (!el) return;
-
   const today = new Date().toISOString().slice(0, 10);
-  const w  = athleteData.whoop || {};
-  const st = athleteData.strava || null;
-  const wx = athleteData.weather || null;
-  const rec = (w.recovery_score != null) ? w.recovery_score : null;
+  const w = athleteData.whoop || {}, st = athleteData.strava, wx = athleteData.weather;
+  const rec = w.recovery_score != null ? w.recovery_score : null;
   const ts = trainingPlan.find(s => s.date === today);
   const hasSession = ts && ts.intensity !== 'rest';
-  const done = ts ? sessionFeedback[ts.id] : null;
-  const dateStr = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
-  const esc = escapeHtml;
+  const dateStr = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  // recovery status word / colour
-  let statusWord = 'Awaiting sync', statusVar = 'var(--meta)';
-  if (rec != null) {
-    if (rec >= 67)      { statusWord = 'Primed';   statusVar = 'var(--good)'; }
-    else if (rec >= 34) { statusWord = 'Moderate'; statusVar = 'var(--warn)'; }
-    else                { statusWord = 'Low';      statusVar = 'var(--neg)'; }
+  // ── Hero: recovery and the one-line call ──
+  const band = rec == null ? 0 : rec >= 67 ? 3 : rec >= 34 ? 2 : 1;
+  const word = ['', 'low', 'moderate', 'primed'][band];
+  const line = !band ? "Let's see where you're at."
+    : hasSession ? ['', "Ease into it. Dial today's intensity back.", 'Enough in the tank. Keep it controlled.', "Green light. Today's session is yours to take."][band]
+    : ['', 'Recovery comes first. Nothing heavy today.', 'Sitting in the middle. An easy spin is plenty.', 'Fresh legs today. Bank it.'][band];
+  let read;
+  if (_briefingRunning) read = '<span class="spinner"></span> Writing your morning briefing…';
+  else if (todayBriefing) read = formatMessage(tidyBriefingMarkdown(todayBriefing));
+  else {
+    const bits = [];
+    if (!band) bits.push('Sync WHOOP to get today’s recovery read.');
+    if (hasSession) bits.push(`Today: <b>${escapeHtml(ts.type)}</b>${ts.duration > 0 ? `, ${ts.duration} min` : ''}.`);
+    else if (trainingPlan.length) bits.push('No session on the plan today.');
+    read = bits.join(' ');
   }
+  const hero = `<section class="td-c td-hero">
+      <div class="td-rec"><div class="td-n">${rec != null ? rec : '–'}</div><div class="td-status b${band}">Recovery${word ? `, ${word}` : ''}</div>
+        ${band ? '' : '<button class="td-btn" onclick="syncWHOOP(true)">Sync WHOOP</button>'}</div>
+      <div class="td-call"><div class="td-date">${dateStr}</div><h1>${line}</h1><div class="td-read">${read}</div></div>
+    </section>`;
 
-  // ── HERO ──────────────────────────────────────────────
-  let l1, l2;
-  if (rec == null)        { l1 = "Let's see where you're at."; l2 = 'Sync your data to begin.'; }
-  else if (!hasSession)   {
-    if (rec >= 67)        { l1 = 'Fresh legs today.';      l2 = 'Bank it — recovery is the work.'; }
-    else if (rec >= 34)   { l1 = 'Sitting in the middle.'; l2 = 'An easy spin keeps things moving.'; }
-    else                  { l1 = 'Recovery comes first.';  l2 = 'Nothing heavy today.'; }
-  } else {
-    if (rec >= 67)        { l1 = 'Green light.';            l2 = "Today's session is yours to take."; }
-    else if (rec >= 34)   { l1 = 'Enough in the tank.';    l2 = 'Keep it honest and controlled.'; }
-    else                  { l1 = 'Ease into it.';          l2 = 'Dial the intensity back today.'; }
-  }
+  // ── Small numbers ──
+  const hm = h => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
+  const stat = (label, value, sub, sync) => `<div><div class="td-k"><span>${label}</span></div>${value != null
+    ? `<div class="td-v">${value}</div><div class="td-sub">${sub}</div>` : `<button class="td-link" onclick="${sync}">Sync</button>`}</div>`;
+  const now = wx && wx.now && wx.now.temp_c != null ? wx.now : null;
+  const stats = `<section class="td-c td-stats">
+      ${stat('Sleep', w.sleep_duration_h != null ? hm(w.sleep_duration_h) : null, w.sleep_efficiency != null ? `${w.sleep_efficiency}% efficient` : 'last night', 'syncWHOOP(true)')}
+      ${stat('HRV', w.hrv != null ? `${w.hrv} ms` : null, w.rhr != null ? `resting HR ${w.rhr}` : '', 'syncWHOOP(true)')}
+      ${stat('Last 7 days', st && st.total_km_7d != null ? `${mi(st.total_km_7d)} mi` : null, st && st.total_moving_time_h_7d != null ? `${st.total_moving_time_h_7d}h riding` : '', 'syncStrava(true)')}
+      ${stat('Outside', now ? `${now.temp_c}°C` : null, now && now.wind_kph != null ? `${mph(now.wind_kph)} mph wind${wx.summary && wx.summary.precip_mm_total != null ? `, ${wx.summary.precip_mm_total}mm rain in 48h` : ''}` : '', 'syncWeather()')}
+    </section>`;
 
-  // hero action buttons
-  let primaryBtn, ghostBtn;
-  if (!trainingPlan.length) {
-    primaryBtn = `<button class="ed-btn primary" onclick="switchTab('schedule')">Generate plan</button>`;
-    ghostBtn   = `<button class="ed-btn ghost" onclick="switchTab('chat')">Ask coach</button>`;
-  } else if (hasSession && !done) {
-    primaryBtn = `<button class="ed-btn primary" onclick="openFeedbackModal('${ts.id}')">Log session</button>`;
-    ghostBtn   = `<button class="ed-btn ghost" onclick="chatAboutSession('${ts.id}')">Ask coach</button>`;
-  } else {
-    primaryBtn = `<button class="ed-btn primary" onclick="switchTab('chat')">Ask coach</button>`;
-    ghostBtn   = `<button class="ed-btn ghost" onclick="switchTab('schedule')">This week</button>`;
-  }
+  const lastW = weightLog[weightLog.length - 1];
+  const gap = lastW ? +(lastW.kg - GOAL.weightTargetKg).toFixed(1) : null;
+  const ski = new Date(GOAL.skiDate + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const weight = `<section class="td-c td-wt">${tdHead('Weight', `ski trip ${ski}`)}${lastW
+    ? `<div class="td-n">${lastW.kg}<small>kg</small></div><div class="td-sub">${gap > 0 ? `${gap}kg to target` : 'At target'}</div>`
+    : '<div class="td-sub">No weight logged yet.</div>'}</section>`;
 
-  const numMeta = rec != null
-    ? `<span class="ed-kicker">Recovery</span>
-       <span class="ed-kicker" style="color:${statusVar}">${statusWord}</span>
-       ${w.hrv != null ? `<span class="ed-kicker faint">HRV ${w.hrv}ms</span>` : ''}`
-    : `<span class="ed-kicker">Recovery</span><button class="ed-cell-cta" onclick="syncWHOOP(true)" style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;">Sync WHOOP →</button>`;
+  const mw = muscleWeek();
+  const body = mw ? `<section class="td-c td-body">${tdHead('Muscles this week')}
+      <div class="td-figs">${MF.svg({ view: 'front', strength: mw.counts, ride: mw.ride, label: `Front: ${mw.headline}` })}${MF.svg({ view: 'back', strength: mw.counts, ride: mw.ride, label: `Back: ${mw.headline}` })}</div>
+      <div class="td-foot"><div class="td-sub">${escapeHtml(mw.headline)}</div><button class="td-link" onclick="switchTab('bands')">Open muscle map</button></div></section>` : '';
 
-  const heroHtml = `
-    <div class="ed-hero">
-      <div>
-        <div class="ed-num${rec == null ? ' nodata' : ''}">${rec != null ? rec : '—'}</div>
-        <div class="ed-num-meta">${numMeta}</div>
-      </div>
-      <div>
-        <div class="ed-eyebrow">${dateStr}</div>
-        <div class="ed-headline">${l1}<br><span class="dim">${l2}</span></div>
-        <div class="ed-btns">${primaryBtn}${ghostBtn}</div>
-      </div>
-    </div>`;
-
-  // ── TODAY'S READ (cobalt block) ───────────────────────
-  let readBody;
-  if (todayBriefing) {
-    readBody = formatMessage(tidyBriefingMarkdown(todayBriefing));
-  } else {
-    const parts = [];
-    if (rec != null) {
-      parts.push(rec >= 67 ? `Recovery's back at <b>${rec}%</b> — the tank is full.`
-               : rec >= 34 ? `Recovery's mid at <b>${rec}%</b> — enough to train, not to bury yourself.`
-                           : `Recovery's low at <b>${rec}%</b> — your body is asking for easy today.`);
-    } else parts.push('Sync WHOOP to get today’s recovery read.');
-    if (st && st.total_km_7d != null) parts.push(`You’ve ridden <b>${mi(st.total_km_7d)} mi</b> over the last seven days across ${st.rides_7d != null ? st.rides_7d : '—'} rides.`);
-    if (hasSession) parts.push(`Today: <b>${esc(ts.type)}</b>${ts.duration > 0 ? `, ${ts.duration} min` : ''}.`);
-    else if (trainingPlan.length) parts.push('No ride on the plan today — keep it easy.');
-    readBody = `<p>${parts.join(' ')}</p>`;
-  }
-
-  // sparkline from 12-week ride volume (real Strava history), else omit right col
-  let sparkCol = '';
-  if (st && Array.isArray(st.history) && st.history.length) {
-    const wk = weeklyRideStats(st.history, 12).map(x => x.totalMi);
-    const sp = edSparkline(wk);
-    if (sp) {
-      const first = wk.find(x => x > 0) || 0, last = wk[wk.length - 1] || 0;
-      const trend = last > first * 1.05 ? 'Trending up' : last < first * 0.95 ? 'Easing off' : 'Holding steady';
-      const totalMi = Math.round(wk.reduce((a, b) => a + b, 0));
-      sparkCol = `
-        <div class="ed-spark">
-          <div class="ed-spark-head"><div>12-week volume</div><div>${totalMi} mi</div></div>
-          <svg viewBox="0 0 300 60" preserveAspectRatio="none">
-            <polyline points="${sp.poly}" fill="none" stroke="var(--on-acc)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
-            <circle cx="${sp.lx}" cy="${sp.ly}" r="4" fill="var(--on-acc)"></circle>
-          </svg>
-          <div class="ed-spark-foot">${trend}${st.total_elevation_7d != null ? ` · ${st.total_elevation_7d}m climb 7d` : ''}</div>
-        </div>`;
-    }
-  }
-  const readHtml = `
-    <div class="ed-read${sparkCol ? '' : ' solo'}">
-      <div>
-        <div class="ed-read-label">Today's read</div>
-        <div class="ed-read-body">${readBody}</div>
-      </div>
-      ${sparkCol}
-    </div>`;
-
-  // ── METRIC STRIP (4 cells) ────────────────────────────
-  const fmtSleep = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return `${H}:${String(M).padStart(2, '0')}`; };
-  const cell = (label, inner) => `<div class="ed-cell"><div class="ed-cell-label">${label}</div>${inner}</div>`;
-  const val = (v, delta, ctx) => `<div class="ed-cell-row"><div class="ed-cell-val">${v}</div>${delta || ''}</div><div class="ed-cell-ctx">${ctx}</div>`;
-  const cta = (fn) => `<div class="ed-cell-row"><button class="ed-cell-cta" onclick="${fn}">Sync →</button></div>`;
-
-  const sleepCell = (w.sleep_duration_h != null)
-    ? val(fmtSleep(w.sleep_duration_h), '', w.sleep_efficiency != null ? `Efficiency ${w.sleep_efficiency}%` : 'Last night')
-    : (w.sleep_efficiency != null ? val(w.sleep_efficiency + '%', '', 'Sleep efficiency') : cta('syncWHOOP(true)'));
-
-  const loadCell = (st && st.total_km_7d != null)
-    ? val(mi(st.total_km_7d), st.rides_7d != null ? `<div class="ed-cell-delta pos">${st.rides_7d} rides</div>` : '',
-          st.total_moving_time_h_7d != null ? `${st.total_moving_time_h_7d}h moving` : 'Last 7 days')
-    : cta('syncStrava(true)');
-
-  const hrvCell = (w.hrv != null)
-    ? val(w.hrv, `<div class="ed-cell-delta pos">ms</div>`, w.rhr != null ? `RHR ${w.rhr} bpm` : 'Heart-rate variability')
-    : cta('syncWHOOP(true)');
-
-  let condCell;
-  if (wx && wx.now && wx.now.temp_c != null) {
-    const n = wx.now, sm = wx.summary || {};
-    condCell = val(n.temp_c + '°',
-      n.wind_kph != null ? `<div class="ed-cell-delta pos">${mph(n.wind_kph)}${n.wind_dir ? ' ' + n.wind_dir : ''} mph</div>` : '',
-      sm.precip_mm_total != null ? `${sm.precip_mm_total} mm rain · 48h` : 'Now');
-  } else condCell = cta('syncWeather()');
-
-  const stripHtml = `<div class="ed-strip">${cell('Sleep', sleepCell)}${cell('7-day miles', loadCell)}${cell('HRV', hrvCell)}${cell('Conditions', condCell)}</div>`;
-
-  // ── SESSION CARD + WEEK AGENDA ────────────────────────
-  let sessInner;
-  if (!trainingPlan.length) {
-    sessInner = `
-      <div class="ed-sess-top"><div><div class="ed-sess-label">Today's plan</div><div class="ed-sess-title">No plan yet</div></div></div>
-      <div class="ed-sess-desc">Generate a personalised training week from your goal and live data.</div>
-      <div class="ed-sess-actions"><button class="ed-btn primary" onclick="switchTab('schedule')">Generate plan</button></div>`;
-  } else if (!hasSession) {
-    sessInner = `
-      <div class="ed-sess-top"><div><div class="ed-sess-label">Today · ${formatSessionDate(today)}</div><div class="ed-sess-title">${ts ? esc(ts.type || 'Rest day') : 'Rest day'}</div></div></div>
-      <div class="ed-sess-desc">${ts && ts.description ? esc(ts.description) : 'Full recovery — keep it easy, hydrate and stretch.'}</div>
-      <div class="ed-sess-actions"><button class="ed-btn ghost" onclick="switchTab('chat')">Ask coach</button></div>`;
-  } else {
-    const chips = [];
-    if (ts.duration > 0) chips.push(`${ts.duration} min`);
-    if (ts.targets) chips.push(ts.targets);
-    if (ts.intensity) chips.push(intensityWord(ts.intensity));
-    sessInner = `
-      <div class="ed-sess-top">
-        <div><div class="ed-sess-label">Today's session · ${formatSessionDate(today)}</div><div class="ed-sess-title">${esc(ts.type)}</div></div>
-        ${done && done.rpe ? `<div class="ed-sess-note">Logged · RPE ${done.rpe}/10</div>` : ''}
-      </div>
-      <div class="ed-sess-chips">${chips.map(c => `<span class="ed-chip">${esc(c)}</span>`).join('')}</div>
-      ${ts.description ? `<div class="ed-sess-desc">${esc(ts.description)}</div>` : ''}
-      <div class="ed-sess-actions">
-        ${done
-          ? `<span class="ed-done">✓ Logged</span><button class="ed-btn ghost" onclick="openFeedbackModal('${ts.id}')">Edit</button>`
-          : `<button class="ed-btn primary" onclick="openFeedbackModal('${ts.id}')">Log session</button>`}
-        <button class="ed-btn ghost" onclick="chatAboutSession('${ts.id}')">Ask coach</button>
-      </div>`;
-  }
-
-  let agendaInner = '';
-  if (trainingPlan.length) {
-    const rows = trainingPlan.map(s => {
-      const isToday = s.date === today;
-      const isDone = !!sessionFeedback[s.id];
-      const d = new Date(s.date + 'T12:00:00');
-      const dow = d.toLocaleDateString('en-GB', { weekday: 'short' }).toUpperCase();
-      const sub = (s.duration > 0 ? `${s.duration} min` : 'Recovery') + (s.targets ? ` · ${esc(s.targets)}` : '');
-      const badge = isToday ? '<span class="ed-abadge">Today</span>' : (isDone ? '<span class="ed-abadge done">✓ Done</span>' : '');
-      return `
-        <div class="ed-arow ${isDone ? 'done' : ''}${isToday ? ' is-today' : ''}" onclick="switchTab('schedule')">
-          <div class="ed-adate"><div class="ed-adow">${dow}</div><div class="ed-adnum">${d.getDate()}</div></div>
-          <div class="ed-abar ${s.intensity}"></div>
-          <div style="min-width:0"><div class="ed-atype">${esc(s.type)}</div><div class="ed-asub">${sub}</div></div>
-          ${badge}
-        </div>`;
-    }).join('');
-    const logged = trainingPlan.filter(s => sessionFeedback[s.id]).length;
-    const trainTotal = trainingPlan.filter(s => s.intensity !== 'rest').length;
-    agendaInner = `
-      <div class="ed-agenda">
-        <div class="ed-agenda-head"><div class="ed-sess-label" style="margin:0">This week</div><div class="ed-agenda-meta">${logged}/${trainTotal} logged</div></div>
-        ${rows}
-      </div>`;
-  }
-
-  // ── COACH PANEL ───────────────────────────────────────
-  const loggedCount = Object.keys(sessionFeedback).length;
-  const coachSub = loggedCount ? `Remembers ${loggedCount} logged session${loggedCount === 1 ? '' : 's'}` : 'Ready when you are';
-  const seed = hasSession
-    ? `Today I've got you down for ${esc(ts.type)}${ts.duration > 0 ? `, ${ts.duration} min` : ''}. Tell me how you're feeling and I'll adjust.`
-    : (rec != null && rec < 34
-        ? `Recovery's low today — I'd keep it easy. Ask me anything.`
-        : `Ask me anything about today's training, your recovery or the week ahead.`);
-  const replies = ['What should I focus on today?', 'Am I overtraining?', "How's my recovery trend?"];
-  const coachHtml = `
-    <div class="ed-panel ed-coach">
-      <div class="ed-coach-head">
-        <div class="ed-coach-av"></div>
-        <div style="flex:1">
-          <div class="ed-coach-name">Your coach</div>
-          <div class="ed-coach-sub"><span class="ed-coach-dot"></span>${coachSub}</div>
-        </div>
-      </div>
-      <div class="ed-coach-seed">${seed}</div>
-      <div class="ed-replies">
-        ${replies.map(r => `<button class="ed-reply" onclick="switchTab('chat');sendChip(this)">${r}</button>`).join('')}
-        <button class="ed-reply solid" onclick="switchTab('chat')">Open full chat →</button>
-      </div>
-    </div>`;
-
-  const lowerHtml = `<div class="ed-lower"><div class="ed-panel">${sessInner}${agendaInner}</div>${coachHtml}</div>`;
+  const coach = `<section class="td-c td-coach">${tdHead('Your coach')}${['What should I focus on today?', 'Am I overtraining?', "How's my recovery trend?"]
+    .map(r => `<button class="td-btn" onclick="switchTab('chat');sendChip(this)">${r}</button>`).join('')}
+      <button class="td-link" onclick="switchTab('chat')">Open chat</button></section>`;
 
   // A pending coach proposal leads the page — it's the one thing waiting on the athlete.
-  const proposalHtml = (typeof proposalCardHtml === 'function' ? proposalCardHtml('today') : '') + (typeof coachStatusHtml === 'function' ? coachStatusHtml() : '');
-  el.innerHTML = `<div class="ed-today">${proposalHtml}${heroHtml}${readHtml}${stripHtml}${lowerHtml}</div>`;
+  el.innerHTML = `${proposalCardHtml('today')}${coachStatusHtml()}
+    <div class="td">${hero}${syncFailHtml()}
+      <section class="td-c td-week">${weekRingHtml(today)}</section>
+      <section class="td-c td-sess">${todaySessionHtml(ts, today)}</section>
+      ${DC ? `<section class="td-c td-chk" id="checkinCard">${checkinInner()}</section>` : ''}
+      ${body}${weekPlanHtml(today)}${stats}
+      <section class="td-c td-fit">${fitnessCardHtml()}</section>${weight}${coach}</div>`;
+}
+
+// ── MUSCLE MAP ────────────────────────────────────────────
+// This week's hard sets drawn on a body, plus the legs shaded by ride time. The strength
+// half is counted from strengthLog; the riding half is an estimate and always says so.
+function muscleWeek() {
+  const MC = globalThis.MuscleCore;
+  if (!MC || !MF) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  const start = MC.mondayOf(today);
+  const hs = hardSetSummary();
+  const raw = MC.hardSetsByMuscle(strengthLog, { from: start, to: today });
+  const wk = ridesThisWeek();
+  const cover = MC.coverage(hs);
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const headline = cover.next == null ? 'Every upper-body muscle covered.'
+    : cover.covered ? `${cover.covered} of ${MC.TRACKED.length} covered. ${cap(cover.next)} next.`
+    : `No strength counted yet. ${cap(cover.next)} next.`;
+  return { today, start, hs, counts: hs.week, wk, unrated: raw.totalSets - raw.ratedSets, next: cover.next, headline,
+    ride: MF.rideLevels(wk ? wk.minutes : 0, GOAL.ridesPerWeek * 60) };
+}
+
+// One figure per day, Monday to Sunday: what was done, else what is planned.
+function muscleDayHtml(date, today) {
+  const MC = globalThis.MuscleCore;
+  const done = MC.hardSetsByMuscle(strengthLog, { from: date, to: date });
+  const lifted = strengthLog.filter(e => e.date === date).map(e => e.name);
+  const mins = ((athleteData.strava && athleteData.strava.history) || []).filter(r => r.date === date).reduce((n, r) => n + (r.moving_time_min || 0), 0);
+  let strength = done.counts, ride = MF.rideLevels(mins, 75), planned = false;
+  const label = [];
+  if (mins) label.push(`Ride, ${Math.round(mins)} min`);
+  if (lifted.length) label.push(lifted.join(', ') + (done.hardSets ? '' : ' (no hard sets)'));
+  if (!label.length && date >= today) {
+    const s = trainingPlan.find(x => x.date === date);
+    if (s) {
+      const text = `${s.type} ${typeof s.bands === 'string' ? s.bands : ''}`.toLowerCase();
+      const w = resistanceLib.find(x => x.name && text.includes(x.name.toLowerCase()));
+      if (w) {
+        planned = true;
+        strength = {};
+        w.exercises.forEach(ex => {
+          const m = ex.muscles && ex.muscles.primary && ex.muscles.primary.length ? ex.muscles : MC.musclesForExercise(ex.name);
+          (m.primary || []).forEach(k => { strength[k] = (strength[k] || 0) + (+ex.sets || 3); });
+        });
+        label.push(w.name);
+      }
+      if (DC && DC.isRideSession(s)) { planned = true; ride = MF.rideLevels(s.duration || 60, 75); label.unshift(s.type); }
+      if (planned) label.push('planned');
+      else label.push(s.type || 'Rest');
+    }
+  }
+  const text = label.join(', ') || (date > today ? 'Nothing planned' : date === today ? 'Nothing yet' : 'Rest');
+  const name = new Date(date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+  return `<div class="mm-day${date === today ? ' now' : ''}${planned ? ' plan' : ''}"><b>${name}</b>${MF.svg({ view: MF.bestView(strength), strength, ride, label: `${name}: ${text}` })}<span>${escapeHtml(text)}</span></div>`;
+}
+
+function musclePickHtml(mw, m) {
+  const isLeg = m in MF.RIDE_SHARE;
+  const n = mw.counts[m] || 0;
+  const last = [...strengthLog].reverse().find(e => (e.exercises || []).some(ex => {
+    const x = ex.muscles && ex.muscles.primary ? ex.muscles : globalThis.MuscleCore.musclesForExercise(ex.name);
+    return (x.primary || []).includes(m);
+  }));
+  const ideas = resistanceLib.flatMap(w => w.exercises.filter(ex => ((ex.muscles && ex.muscles.primary) || []).includes(m)).map(ex => `${ex.name} (${w.name})`)).slice(0, 3);
+  const lines = [`${n} hard set${n === 1 ? '' : 's'} this week${mw.hs.showAverages ? `, ${mw.hs.avg[m]} on average` : ''}`];
+  if (isLeg && mw.wk && mw.wk.rides) lines.push(`Worked by ${mw.wk.rides} ride${mw.wk.rides === 1 ? '' : 's'}, ${mw.wk.minutes} min (estimated)`);
+  if (last) lines.push(`Last trained ${new Date(last.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}`);
+  return `<div class="td-title">${escapeHtml(m.charAt(0).toUpperCase() + m.slice(1))}</div>${lines.map(l => `<div class="td-sub">${escapeHtml(l)}</div>`).join('')}
+    ${ideas.length ? `<div class="mm-ideas"><div class="td-seg-label">In your sessions</div>${ideas.map(i => `<div class="td-sub">${escapeHtml(i)}</div>`).join('')}</div>` : ''}`;
+}
+
+function pickMuscle(m) {
+  _muscleSel = m;
+  renderMuscleMap();
+}
+
+function renderMuscleMap() {
+  const el = document.getElementById('muscleMapView');
+  if (!el) return;
+  const mw = muscleWeek();
+  if (!mw) { el.innerHTML = ''; return; }
+  const sel = _muscleSel || mw.next || 'chest';
+  const day0 = Date.parse(mw.start + 'T12:00:00Z');
+  const days = Array.from({ length: 7 }, (_, i) => new Date(day0 + i * 86400000).toISOString().slice(0, 10));
+  const fig = (view, name) => `<div>${MF.svg({ view, strength: mw.counts, ride: mw.ride, selected: sel, label: `${name} of body, this week. ${mw.headline}` })}<div class="td-sub td-center">${name}</div></div>`;
+  el.innerHTML = `
+    <div class="mm">
+      <div class="mm-top"><h3>${escapeHtml(mw.headline)}</h3><div class="mm-key"><span><i style="background:var(--lift)"></i>Hard sets</span><span><i style="background:var(--ride)"></i>Riding, estimated</span></div></div>
+      <div class="td-c mm-big" onclick="const m=event.target.closest('[data-muscle]'); if (m) pickMuscle(m.dataset.muscle)">${fig('front', 'Front')}${fig('back', 'Back')}</div>
+      <div class="td-c mm-pick">
+        <label class="td-k" for="mmSelect">Muscle</label>
+        <select id="mmSelect" onchange="pickMuscle(this.value); document.getElementById('mmSelect').focus()">${globalThis.MuscleCore.MUSCLES.map(m => `<option${m === sel ? ' selected' : ''}>${m}</option>`).join('')}</select>
+        <div aria-live="polite">${musclePickHtml(mw, sel)}</div>
+        ${mw.unrated ? `<div class="td-sub mm-warn">${mw.unrated} set${mw.unrated === 1 ? '' : 's'} this week had no effort logged, so they don't light up. Add RIR or a session RPE when you log.</div>` : ''}
+      </div>
+      <div class="td-c mm-week">${tdHead('Your week, body by body')}<div class="mm-days">${days.map(d => muscleDayHtml(d, mw.today)).join('')}</div></div>
+    </div>`;
 }
 
 // ── PERFORMANCE DASHBOARD (three charts) ──────────────────
@@ -3085,25 +3323,6 @@ function renderDashboard() {
 // Deliberately a plain constant rather than parsed from the free-text Goal field:
 // extracting a date/distance/climb out of prose reliably is a much bigger, fragile
 // piece of work for a single-athlete app where a one-line edit does the job.
-// The goal is no longer a single day to count down to. London → Brighton (13 Sep 2026)
-// was the last event-shaped goal, and the four charts that measured readiness for it
-// were removed with it. What replaced it came straight out of the data: in the 91 days
-// before this was set there were 29 riding days and two entirely blank weeks, so the
-// limiter was frequency, not threshold power. Hence a habit plus a number.
-//
-// `rideLoad` matters as much as `ridesPerWeek`: the median ride in the six weeks before
-// this was ~30 load (under an hour, easy), and four of those a week lands CTL at ~17 —
-// barely above where it started. Four rides of ~50 lands it near 29. The projection on
-// the fitness chart is built from both, so the chart shows the real ask.
-const GOAL = {
-  ridesPerWeek: 4,
-  rideLoad: 50,      // a solid hour, not a spin round the block
-  ftpTarget: 290,    // from ~269 estimated — a realistic 3-month ask at that consistency
-  since: '2026-09-13',
-  // Ski season, not an FTP block: the goal is to hold fitness and arrive lighter.
-  weightTargetKg: 95,
-  skiDate: '2027-03-01',  // the weight trend is projected to this date
-};
 const FT_PER_M = 3.28084;
 
 
@@ -3326,7 +3545,6 @@ function chartConsistency(weeks) {
 // Running that forward at a constant daily load is exactly how intervals.icu would
 // model it — no fudge factor, just the same recurrence with the load we intend to do.
 const FITNESS_FORECAST_WEEKS = 12;
-const CTL_TIME_CONSTANT = 42;
 
 function projectCtl(startCtl, dailyLoad, days) {
   const out = [];
@@ -3651,6 +3869,7 @@ async function syncWHOOP(force = false) {
   const status = document.getElementById('whoop-sync-status');
   btn.textContent = 'Syncing…';
   btn.disabled = true;
+  setSync('WHOOP', 'busy');
   status.textContent = '';
 
   try {
@@ -3683,11 +3902,13 @@ async function syncWHOOP(force = false) {
     const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     status.textContent = `synced ${now}`;
     status.style.color = 'var(--accent)';
+    setSync('WHOOP', 'ok');
     showToast('WHOOP synced ✓');
     renderDashboard();
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
+    setSync('WHOOP', 'fail');
     showToast(IS_LOCAL ? '⚠️ Could not reach WHOOP bridge. Is the local server (localhost:3001) running?' : '⚠️ WHOOP sync failed. Check /api/whoop (creds/KV) in Vercel.', true);
     console.error(err);
   }
@@ -3705,6 +3926,7 @@ async function syncStrava(force = false, quiet = false) {
   const status = document.getElementById('strava-sync-status');
   btn.textContent = 'Syncing…';
   btn.disabled = true;
+  setSync('Strava', 'busy');
   status.textContent = '';
 
   try {
@@ -3725,6 +3947,7 @@ async function syncStrava(force = false, quiet = false) {
     const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     status.textContent = `synced ${now}`;
     status.style.color = 'var(--accent)';
+    setSync('Strava', 'ok');
 
     // Completed rides fill in the schedule's actuals by themselves. Toasts are
     // fixed-position and would stack on top of each other, so this is one message.
@@ -3743,7 +3966,8 @@ async function syncStrava(force = false, quiet = false) {
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
-    showToast('⚠️ Could not reach Strava proxy. Run: cd ~/strava-proxy && npm start', true);
+    setSync('Strava', 'fail');
+    showToast(IS_LOCAL ? '⚠️ Could not reach the local Strava proxy (localhost:3002).' : '⚠️ Strava sync failed. Check /api/strava (creds/KV) in Vercel.', true);
     console.error(err);
   }
 
@@ -3794,6 +4018,7 @@ async function syncIntervals(force = false) {
   const status = document.getElementById('intervals-sync-status');
   btn.textContent = 'Syncing…';
   btn.disabled = true;
+  setSync('intervals.icu', 'busy');
   status.textContent = '';
 
   try {
@@ -3849,11 +4074,13 @@ async function syncIntervals(force = false) {
     const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     status.textContent = `synced ${now}`;
     status.style.color = 'var(--accent)';
+    setSync('intervals.icu', 'ok');
     if (force) showToast('intervals.icu synced ✓');
     renderDashboard();
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
+    setSync('intervals.icu', 'fail');
     showToast(IS_LOCAL ? '⚠️ Could not reach the local proxy for intervals.icu (localhost:3002).' : '⚠️ intervals.icu sync failed. Check /api/intervals (creds) in Vercel.', true);
     console.error(err);
   }
@@ -3915,7 +4142,7 @@ function bodySpark(bc, key, color, label) {
   const body = pts.slice(0, -1).map((p, i) => `${i ? 'L' : 'M'}${xy(p)}`).join(' ');
   const a = pts[pts.length - 2], b = pts[pts.length - 1];
   const gaps = (bc.missing_months || []).map(m => bodyMonthIdx(m)).filter(i => i != null && i > i0)
-    .map(i => `<rect x="${(((i - i0 - 0.5) / span) * 1000).toFixed(1)}" y="0" width="${(1000 / span).toFixed(1)}" height="100" fill="#f4f0e7"/>`).join('');
+    .map(i => `<rect x="${(((i - i0 - 0.5) / span) * 1000).toFixed(1)}" y="0" width="${(1000 / span).toFixed(1)}" height="100" style="fill:var(--surface2)"/>`).join('');
   return `<svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="${escapeHtml(label)}">
     ${gaps}
     ${pts.length > 2 ? `<path d="${body}" stroke="${color}" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>` : ''}
@@ -4025,7 +4252,7 @@ function renderBody() {
       </div>
       <div>
         ${sparkRow('weight_kg', 'Weight', 'var(--text)')}
-        ${sparkRow('body_fat_mass_kg', 'Fat mass', 'var(--warn)', '#b8681a')}
+        ${sparkRow('body_fat_mass_kg', 'Fat mass', 'var(--warn)', 'var(--warn-ink)')}
         ${sparkRow('skeletal_muscle_mass_kg', 'Skeletal muscle', '#6f93f2', 'var(--accent-dim)')}
         <div class="bd-spark bd-axisrow" style="padding-top:8px">
           <span></span>
@@ -4117,7 +4344,7 @@ function renderBody() {
       const d = Math.round((b - a) * 10) / 10, p = pct(a, b) || 0;
       const toward = dir === 0 || d === 0 ? 0 : Math.sign(d) === dir ? 1 : -1;
       const col = toward > 0 ? 'var(--good)' : toward < 0 ? 'var(--warn)' : '#b9b3a3';
-      const txt = toward > 0 ? 'var(--good)' : toward < 0 ? '#b8681a' : 'var(--text-mid)';
+      const txt = toward > 0 ? 'var(--good)' : toward < 0 ? 'var(--warn-ink)' : 'var(--text-mid)';
       const w = Math.min(50, (Math.abs(p) / 10) * 50);
       const bar = d === 0 ? '' : `<span style="${d < 0 ? 'right' : 'left'}:50%;width:${w.toFixed(1)}%;background:${col}"></span>`;
       const pt = unit === '%' ? ' pt' : '';
@@ -4135,9 +4362,9 @@ function renderBody() {
         ${gap.length ? `<p class="bd-sub">There is no ${gap.map(m => bodyMonthName(m, true)).join(' or ')} report, so this compares the end of ${bodyMonthName(cur.month)} with the end of ${bodyMonthName(prev.month)}.</p>` : ''}
       </div></div>
       <div class="bd-pair">
-        ${barCard('body_fat_mass_kg', 'Fat mass', '#b8681a', 'var(--warn)', '#f6dcbf', fatPill, false,
+        ${barCard('body_fat_mass_kg', 'Fat mass', 'var(--warn-ink)', 'var(--warn)', 'var(--warn-soft)', fatPill, false,
           mini('Subcutaneous', dSub == null ? '—' : `${bodySigned(dSub)} kg`) + mini('Visceral', `${bodyNum(endOf(prev, 'visceral_fat_index'), 0)} → ${bodyNum(endOf(cur, 'visceral_fat_index'), 0)}`))}
-        ${barCard('skeletal_muscle_mass_kg', 'Skeletal muscle', 'var(--accent-dim)', 'var(--accent)', '#d4def7', musPill, rd.triggered,
+        ${barCard('skeletal_muscle_mass_kg', 'Skeletal muscle', 'var(--accent-dim)', 'var(--accent)', 'var(--acc-soft)', musPill, rd.triggered,
           mini('Lean mass', dLean == null ? '—' : `${bodySigned(dLean)} kg`) + mini('Per kg fat', rd.reportRatio == null ? 'n/a' : `${rd.reportRatio.toFixed(2)} kg`, rd.triggered))}
       </div>
       ${gauge}
@@ -4207,7 +4434,7 @@ function renderBody() {
       if (col.gap) return '<span class="gap" aria-hidden="true"></span>';
       if (c.delta == null) return '<span class="none">—</span>';
       const a = (0.12 + c.shade * 0.78).toFixed(2);
-      const bg = c.delta < 0 ? `rgba(224,137,43,${a})` : c.delta > 0 ? `rgba(46,91,216,${(a * 0.55).toFixed(2)})` : '#faf8f2';
+      const bg = c.delta < 0 ? `rgba(224,137,43,${a})` : c.delta > 0 ? `rgba(46,91,216,${(a * 0.55).toFixed(2)})` : 'var(--heat-zero)';
       return `<span style="background:${bg}">${bodySigned(c.delta, dp)}</span>`;
     };
     const totalCell = r => {
@@ -4263,6 +4490,7 @@ async function syncWeather() {
 
   btn.textContent = 'Syncing…';
   btn.disabled = true;
+  setSync('Weather', 'busy');
   status.textContent = '';
 
   try {
@@ -4285,11 +4513,13 @@ async function syncWeather() {
     const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
     status.textContent = `synced ${now}`;
     status.style.color = 'var(--accent)';
+    setSync('Weather', 'ok');
     showToast('Weather synced ✓');
     renderDashboard();
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
+    setSync('Weather', 'fail');
     showToast('⚠️ Could not load weather. ' + (err.message || ''), true);
     console.error(err);
   }
@@ -5008,6 +5238,9 @@ function coachDataView() {
     weight: pickAllowed(A.weight, weightLog, today) || [],
     strength: pickAllowed(A.strength, strengthLog, today) || [],
     hardSets: pickAllowed(A.hardSets, hardSetSummary(), today) || null,
+    week: pickAllowed(A.week, ridesThisWeek(), today) || null,
+    checkins: pickAllowed(A.checkins, checkins, today) || [],
+    pastFeedback: pickAllowed(A.pastFeedback, DC ? DC.pastFeedback(feedbackLog, trainingPlan) : [], today) || [],
     coachNotes: pickAllowed(A.coachNotes, coachNotes, today) || [],
     dismissals: pickAllowed(A.dismissals, dismissedChanges, today) || [],
   };
@@ -5019,6 +5252,43 @@ function renderCoachSees() {
   el.innerHTML = describeAllowlist(COACH_DATA_ALLOWLIST).map(c =>
     `<div class="sees-row"><b>${escapeHtml(c.label)}</b>${c.fields.length ? ` — ${escapeHtml(c.fields.join(', '))}` : ''}</div>`).join('')
     + `<div class="sees-row faint">Also: ${escapeHtml(COACH_ALSO_SEES.join(', '))}. Nothing older than 12 weeks.</div>`;
+}
+
+// Rides since Monday, or null until Strava has loaded — "0 rides" and "don't know yet"
+// must never look the same, to the athlete or to the coach.
+function ridesThisWeek() {
+  const h = athleteData.strava && athleteData.strava.history;
+  if (!Array.isArray(h)) return null;
+  const w = weeklyRideStats(h, 1)[0];
+  return { rides: w.rides, minutes: Math.round(w.hours * 60) };
+}
+
+// The targets the charts measure against. They used to live only in the charts, so the
+// coach planned weeks without knowing how many rides a week was the goal.
+function buildTargetsText(goal, week) {
+  return `\n\nATHLETE'S TARGETS (the app's charts measure against these; if the athlete's own goal text or a later message says otherwise, that wins):`
+    + `\n- CONSISTENCY, the main goal: ${goal.ridesPerWeek} rides a week, each around ${goal.rideLoad} training load (a solid hour).`
+    + (week ? ` So far this week (since Monday): ${week.rides} ride${week.rides === 1 ? '' : 's'}, ${week.minutes}min.` : '')
+    + ` When you build or change a week, aim for that many rides unless recovery or the athlete's availability argues against it.`
+    + `\n- WEIGHT: ${goal.weightTargetKg}kg by ${goal.skiDate} (ski trip), holding fitness on the way down.`
+    + `\n- FTP: ${goal.ftpTarget}W is the longer-term target. It comes after the two above.`;
+}
+
+function buildCheckinText(list, today) {
+  if (!DC || !list.length) return '';
+  const say = c => [c.legs && `legs ${DC.legsWord(c.legs).toLowerCase()}`, c.energy && `energy ${DC.energyWord(c.energy).toLowerCase()}`].filter(Boolean).join(', ');
+  const now = list.find(c => c.date === today);
+  const before = list.filter(c => c.date !== today);
+  return `\n\nMORNING CHECK-IN (the athlete's own words, scales: legs ${DC.LEGS.join('/').toLowerCase()}, energy ${DC.ENERGY.join('/').toLowerCase()}):`
+    + (now ? `\nToday: ${say(now)}.` : `\nNot done yet today.`)
+    + (before.length ? `\nEarlier: ${before.map(c => `${c.date} ${say(c)}`).join('; ')}.` : '')
+    + `\nWeigh this alongside WHOOP. When they disagree, say so: heavy legs on a green recovery is a real reason to ease a hard session, and valid evidence for a proposal.`;
+}
+
+function buildPastFeedbackText(list) {
+  if (!list.length) return '';
+  return `\n\nHOW EARLIER SESSIONS FELT (rated by the athlete, from weeks no longer in the plan — use to calibrate difficulty):`
+    + list.map(e => `\n- ${e.date} ${e.type}${e.duration ? ` ${e.duration}min` : ''}:${e.rpe ? ` RPE ${e.rpe}/10` : ''}${e.feel && e.feel.length ? ` felt ${e.feel.join(', ')}` : ''}${e.notes ? ` "${e.notes}"` : ''}`).join('');
 }
 
 function buildSystemPrompt() {
@@ -5176,6 +5446,9 @@ Length and format: governed by the HOW YOU REPLY protocol at the end of this pro
   if (athleteData.goal) {
     prompt += `\n\nATHLETE'S GOAL:\n${athleteData.goal}`;
   }
+  prompt += buildTargetsText(GOAL, cd.week);
+  prompt += buildCheckinText(cd.checkins, todayISO);
+  prompt += buildPastFeedbackText(cd.pastFeedback);
   // Durable memory. These survive long after the raw conversation below has been rolled
   // away, so they are the only thing standing between the coach and re-asking the
   // athlete something they already told it months ago.
@@ -5414,6 +5687,10 @@ Use these EXACT day/date pairs in order — copy them, never compute dates or da
   if (athleteData.whoop) context += `\n\nToday's recovery: ${athleteData.whoop.recovery_score}% | HRV: ${athleteData.whoop.hrv}ms | RHR: ${athleteData.whoop.rhr}bpm`;
   if (athleteData.strava) context += `\n\nLast 7 days: ${athleteData.strava.rides_7d} rides, ${mi(athleteData.strava.total_km_7d)}mi, ${athleteData.strava.total_moving_time_h_7d}h`;
   context += buildZoneText(athleteData.ftp);
+  const cd = coachDataView();
+  context += buildTargetsText(GOAL, cd.week);
+  context += buildCheckinText(cd.checkins, today.toISOString().slice(0, 10));
+  context += buildPastFeedbackText(cd.pastFeedback);
 
   if (Object.keys(sessionFeedback).length > 0) {
     context += `\n\nRecent session feedback (use to calibrate difficulty):`;
@@ -5475,7 +5752,7 @@ Include exactly 7 elements covering the next 7 days in order.`;
     adaptationNotes = {};
     savePlan();
     renderSchedule();
-    document.getElementById('generateBtn').textContent = '↺ Regenerate';
+    document.getElementById('generateBtn').textContent = 'New plan';
     document.getElementById('adaptBtn').style.display = '';
     showToast('Training plan generated ✓');
     renderDashboard();
@@ -5485,7 +5762,7 @@ Include exactly 7 elements covering the next 7 days in order.`;
   }
 
   btn.disabled = false;
-  btn.textContent = trainingPlan.length ? '↺ Regenerate' : 'Generate Plan';
+  btn.textContent = trainingPlan.length ? 'New plan' : 'Generate plan';
 }
 
 async function adaptPlan() {
@@ -5560,7 +5837,7 @@ Change nothing when nothing warrants it. Few high-confidence changes beat many s
       { source: 'adapt', repairMessages: [{ role: 'user', content: msg }, { role: 'assistant', content: reply }] });
     const nc = PC.parseNoChange(reply);
     if (prop.status === 'ok') {
-      showToast('Coach proposed changes — review on Today ✓');
+      showToast('Coach proposed changes — review the card ✓');
     } else if (prop.status === 'failed') {
       showToast('Coach\'s changes failed the safety check — nothing changed', true);
     } else if (nc) {
@@ -5575,98 +5852,92 @@ Change nothing when nothing warrants it. Few high-confidence changes beat many s
   }
 
   btn.disabled = false;
-  btn.innerHTML = '↺ Adapt Plan';
+  btn.textContent = 'Adapt plan';
 }
 
-// Display order: today first, then the rest of the week ahead (soonest first),
-// then a history divider, then past days most-recent-first. trainingPlan itself
-// stays date-ascending (other code relies on that) — this only reorders the render.
-function scheduleDisplayOrder(today) {
-  const upcoming = [], history = [];
-  trainingPlan.forEach(s => (s.date && s.date < today ? history : upcoming).push(s));
-  upcoming.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  history.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  return { upcoming, history };
+// Day order, so the week reads top to bottom. Anything before this Monday (a plan left
+// running from an earlier week) goes underneath, newest first. trainingPlan itself is
+// untouched — this only orders the render.
+function scheduleDisplayOrder(plan, monday) {
+  const byDate = (a, b) => (a.date || '').localeCompare(b.date || '');
+  return {
+    week: plan.filter(s => !s.date || s.date >= monday).sort(byDate),
+    earlier: plan.filter(s => s.date && s.date < monday).sort((a, b) => byDate(b, a)),
+  };
+}
+
+// Pure: the word at the right of a Training card. "Logged" needs a rating — a ride Strava
+// filled in still wants one.
+function sessionTag(s, fb, today) {
+  if (s.intensity === 'rest') return s.date === today ? ['now', 'Today'] : ['', ''];
+  if (fb && fb.rpe) return ['done', 'Logged'];
+  if (fb) return ['miss', 'Rate it'];
+  if (s.date === today) return ['now', 'Today'];
+  return s.date < today ? ['miss', 'Not logged'] : ['', ''];
+}
+
+function toggleSession(id) {
+  const open = _openSession === null ? todaySessionId() : _openSession;
+  _openSession = open === id ? '' : id;
+  renderSchedule();
+  document.querySelector(`.ses-head[data-id="${CSS.escape(id)}"]`)?.focus();
+}
+function todaySessionId() {
+  const t = trainingPlan.find(s => s.date === new Date().toISOString().slice(0, 10));
+  return t ? String(t.id) : '';
 }
 
 function renderSchedule() {
-  const el = document.getElementById('scheduleContent');
-  const today = new Date().toISOString().slice(0,10);
-  const { upcoming, history } = scheduleDisplayOrder(today);
+  document.getElementById('scheduleView').classList.toggle('no-plan', !trainingPlan.length);
+  document.getElementById('scheduleProposal').innerHTML = proposalCardHtml('schedule');
+  if (!trainingPlan.length) return;
+  const esc = escapeHtml;
+  const today = new Date().toISOString().slice(0, 10);
+  const { week, earlier } = scheduleDisplayOrder(trainingPlan, weekStartOf(today));
+  const openId = _openSession === null ? todaySessionId() : _openSession;
 
-  const renderCard = s => {
-    const isToday = s.date === today;
-    const isDone = !!sessionFeedback[s.id];
-    const isRest = s.intensity === 'rest';
-    const fb = sessionFeedback[s.id];
-    const adapt = adaptationNotes[s.id];
-
-    let html = `<div class="session-card ${isDone ? 'completed' : ''} ${isRest ? 'rest-day' : ''} ${isToday ? 'today' : ''}">`;
-
-    html += `<div class="session-card-top">
-      <div>
-        <div class="session-day-badge ${isToday ? 'today' : ''}">${s.day}${isToday ? ' — TODAY' : ''} · ${formatSessionDate(s.date)}</div>
-        <div class="session-type">${s.type}</div>
-      </div>
-      <div class="session-intensity-dot ${s.intensity}"></div>
-    </div>`;
-
-    html += `<div class="session-meta">`;
-    if (s.duration > 0) html += `<div class="session-meta-pill duration">⏱ ${s.duration} min</div>`;
-    if (s.targets) html += `<div class="session-meta-pill">${s.targets}</div>`;
-    html += `</div>`;
-
-    if (s.description) html += `<div class="session-desc">${escapeHtml(s.description)}</div>`;
-
-    if (s.tips?.length) {
-      html += `<div class="session-tips">`;
-      s.tips.forEach(tip => { html += `<div class="session-tip">${escapeHtml(tip)}</div>`; });
-      html += `</div>`;
+  const card = s => {
+    const id = String(s.id), fb = sessionFeedback[s.id], adapt = adaptationNotes[s.id];
+    const rest = s.intensity === 'rest', isOpen = id === openId;
+    const [tone, tag] = sessionTag(s, fb, today);
+    const d = s.date ? new Date(s.date + 'T12:00:00Z') : null;
+    const sub = [s.duration > 0 ? `${s.duration} min` : '', rest ? '' : intensityWord(s.intensity)].filter(Boolean).join(', ');
+    const q = esc(id).replace(/['"]/g, '');
+    let body = '';
+    if (isOpen) {
+      const felt = fb ? [fb.rpe ? `<b>RPE ${esc(String(fb.rpe))}/10</b>` : '', fb.feel?.length ? esc(fb.feel.join(', ')) : '', fb.notes ? `“${esc(fb.notes)}”` : ''].filter(Boolean).join(' · ') : '';
+      body = `<div class="ses-body">
+        ${s.targets ? `<div><b>${esc(String(s.targets))}</b></div>` : ''}
+        ${s.description ? `<div>${esc(s.description)}</div>` : rest ? '<div>Keep it easy, hydrate and stretch.</div>' : ''}
+        ${s.tips?.length ? `<ul>${s.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+        ${adapt ? `<div class="adaptation-note">${esc(adapt)}</div>` : ''}
+        ${felt ? `<div>${felt}</div>` : ''}
+        ${fb && fb.actual ? `<div><b>Actual</b> · ${esc(describeActual(fb.actual))}</div>` : ''}
+        ${rest ? '' : `<div class="ses-acts">
+          <button class="td-btn${fb && fb.rpe ? '' : ' primary'}" onclick="openFeedbackModal('${q}')">${fb && fb.rpe ? 'Edit rating' : fb ? 'Rate it' : 'Log session'}</button>
+          <button class="td-btn" onclick="openEditModal('${q}')">Edit session</button>
+          <button class="td-btn" onclick="chatAboutSession('${q}')">Ask coach</button></div>`}
+      </div>`;
     }
-
-    if (adapt) {
-      html += `<div class="adaptation-note"><span class="adaptation-note-icon">↺</span>${escapeHtml(adapt)}</div>`;
-    }
-
-    if (fb) {
-      const fbBits = [];
-      if (fb.rpe) fbBits.push(`<span class="feedback-rpe">RPE ${fb.rpe}/10</span>`);
-      if (fb.feel?.length) fbBits.push(escapeHtml(fb.feel.join(', ')));
-      if (fb.notes) fbBits.push(`"${escapeHtml(fb.notes)}"`);
-      if (fbBits.length) html += `<div class="session-feedback-preview">${fbBits.join(' · ')}</div>`;
-      if (fb.actual) {
-        html += `<div class="session-feedback-preview"><span class="feedback-rpe">Actual</span> · ${escapeHtml(describeActual(fb.actual))}</div>`;
-      }
-    }
-
-    if (!isRest) {
-      html += `<div class="session-card-actions">`;
-      if (!isDone) {
-        html += `<button class="session-action-btn primary" onclick="openFeedbackModal('${s.id}')">✓ Log Session</button>`;
-      } else {
-        html += `<span class="session-logged-badge">✓ Logged</span>`;
-        html += `<button class="session-action-btn" onclick="openFeedbackModal('${s.id}')">Edit</button>`;
-      }
-      html += `<button class="session-action-btn" onclick="openEditModal('${s.id}')">✎ Edit</button>`;
-      html += `<button class="session-action-btn" onclick="chatAboutSession('${s.id}')">Ask coach</button>`;
-      html += `</div>`;
-    }
-
-    html += `</div>`;
-    return html;
+    return `<section class="ses${s.date === today ? ' now' : ''}${rest ? ' rest' : ''}">
+      <button class="ses-head" data-id="${esc(id).replace(/"/g, '&quot;')}" aria-expanded="${isOpen}" onclick="toggleSession(this.dataset.id)">
+        <span class="ses-day">${d ? `${d.toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' })}<b>${d.getUTCDate()}</b>` : esc(s.day || '')}</span>
+        <span><span class="ses-type">${esc(s.type || 'Session')}</span>${sub}</span>
+        <span class="ses-tag ${tone}">${tag}</span>
+      </button>${body}</section>`;
   };
 
-  let html = upcoming.map(renderCard).join('');
-  if (history.length) {
-    html += `<div class="date-divider">History</div>`;
-    html += history.map(renderCard).join('');
-  }
+  document.getElementById('scheduleContent').innerHTML = week.map(card).join('')
+    + (earlier.length ? `<h3 class="ses-old">Earlier</h3>${earlier.map(card).join('')}` : '');
 
-  el.innerHTML = html;
-
-  const completed = trainingPlan.filter(s => sessionFeedback[s.id]).length;
+  const shown = week.length ? week : earlier;
+  const work = shown.filter(s => s.intensity !== 'rest');
+  const first = shown[0]?.date, last = shown[shown.length - 1]?.date;
+  const range = [first, last].sort();
   document.getElementById('scheduleMeta').textContent =
-    `Week of ${formatSessionDate(trainingPlan[0]?.date)} — ${completed}/${trainingPlan.filter(s => s.intensity !== 'rest').length} sessions logged`;
+    `${work.filter(s => sessionFeedback[s.id]).length} of ${work.length} sessions done, ${formatSessionDate(range[0])} to ${formatSessionDate(range[1])}`;
+  document.getElementById('scheduleBar').innerHTML = `<div class="ses-bar" aria-hidden="true">${work.map(s =>
+    `<i class="${sessionFeedback[s.id] ? 'done' : s.date === today ? 'now' : ''}"></i>`).join('')}</div>`;
 }
 
 function formatSessionDate(dateStr) {
@@ -5675,7 +5946,29 @@ function formatSessionDate(dateStr) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
+function loadDayRecord() {
+  if (!DC) return;
+  feedbackLog = DC.mergeFeedbackLog(safeParse(localStorage.getItem(FEEDBACK_LOG_KEY)));
+  checkins = DC.mergeCheckins(safeParse(localStorage.getItem(CHECKINS_KEY)));
+}
+function persistDayRecord() {
+  try {
+    localStorage.setItem(FEEDBACK_LOG_KEY, JSON.stringify(feedbackLog));
+    localStorage.setItem(CHECKINS_KEY, JSON.stringify(checkins));
+  } catch (e) { console.warn('Could not persist the feedback log:', e); }
+}
+// Copy this plan's ratings into the lasting log. Returns whether anything changed.
+function archiveCurrentFeedback() {
+  if (!DC) return false;
+  const next = DC.archiveFeedback(feedbackLog, trainingPlan, sessionFeedback);
+  if (JSON.stringify(next) === JSON.stringify(feedbackLog)) return false;
+  feedbackLog = next;
+  persistDayRecord();
+  return true;
+}
+
 function savePlan() {
+  archiveCurrentFeedback();
   localStorage.setItem('cyclingCoachPlan', JSON.stringify({
     plan: trainingPlan,
     feedback: sessionFeedback,
@@ -5829,6 +6122,8 @@ function openFeedbackModal(sessionId) {
   document.getElementById('feedbackNotes').value = '';
   document.getElementById('rpeDesc').textContent = 'Select your perceived exertion';
 
+  document.getElementById('removeRatingBtn').style.display = sessionFeedback[sessionId]?.rpe ? '' : 'none';
+
   // pre-fill existing feedback
   const existing = sessionFeedback[sessionId];
   if (existing) {
@@ -5847,6 +6142,25 @@ function openFeedbackModal(sessionId) {
 function closeFeedbackModal() {
   document.getElementById('feedbackModal').classList.add('hidden');
   feedbackTargetId = null;
+}
+
+// Takes the rating off, keeps what Strava measured. Undo puts it back with a fresh
+// timestamp so it wins over the removal on every device.
+function removeRating() {
+  const id = feedbackTargetId, s = findSession(id), old = sessionFeedback[id];
+  if (!s || !old) return;
+  if (old.actual) sessionFeedback[id] = { actual: old.actual, timestamp: Date.now() };
+  else delete sessionFeedback[id];
+  if (DC) { feedbackLog = DC.removeFeedback(feedbackLog, s.date, s.type, Date.now()); persistDayRecord(); }
+  const redraw = () => { savePlan(); renderSchedule(); renderDashboard(); };
+  redraw();
+  closeFeedbackModal();
+  showToast('Rating removed', false, () => {
+    const now = findSession(id);
+    if (!now || now.date !== s.date || now.type !== s.type) { showToast('The plan has changed, so that rating can’t go back', true); return; }
+    sessionFeedback[id] = { ...old, timestamp: Date.now() };
+    redraw();
+  });
 }
 
 async function submitFeedback() {
@@ -6424,6 +6738,7 @@ function addLibWorkoutToSchedule(id) {
 }
 
 function renderResistanceLib() {
+  renderMuscleMap();
   renderHardSets();
   const list = document.getElementById('resistanceLibList');
   if (!list) return;
@@ -6577,7 +6892,7 @@ function setPendingProposal(p, source) {
 function flashTab(id) {
   const t = document.getElementById(id);
   if (!t) return;
-  t.style.background = 'rgba(255,90,31,0.25)';
+  t.style.background = 'color-mix(in srgb, var(--accent) 25%, transparent)';
   setTimeout(() => { t.style.background = ''; }, 1500);
 }
 
@@ -6633,7 +6948,7 @@ function applyPendingProposal() {
   saveChat();
   savePlan();
   saveProposalState();
-  document.getElementById('generateBtn').textContent = '↺ Regenerate';
+  document.getElementById('generateBtn').textContent = 'New plan';
   document.getElementById('adaptBtn').style.display = '';
   if (currentTab === 'schedule') renderSchedule();
   if (currentTab === 'bands') renderResistanceLib();
@@ -6743,6 +7058,7 @@ function renderProposalSurfaces() {
   if (undo) undo.style.display = coachSnapshots.length ? '' : 'none';
   if (typeof renderDashboard === 'function') renderDashboard();
   if (currentTab === 'body') renderBody();
+  if (currentTab === 'schedule') renderSchedule();
 }
 
 // A quiet review: one line, no card, nothing to act on.
@@ -7404,7 +7720,7 @@ async function handleRouteRequest(routeRequest) {
       if (currentTab === 'routes') renderRoutes();
       // Flash the Routes tab — same attention cue the schedule tab uses.
       const routesTab = document.getElementById('tab-routes');
-      routesTab.style.background = 'rgba(255,90,31,0.25)';
+      routesTab.style.background = 'color-mix(in srgb, var(--accent) 25%, transparent)';
       setTimeout(() => { routesTab.style.background = ''; }, 1500);
     }
   } catch (err) {
@@ -7500,7 +7816,7 @@ function applyScheduleUpdates(updates) {
     showToast('Schedule updated by coach ✓');
     // Flash the schedule tab button to draw attention
     const schedTab = document.getElementById('tab-schedule');
-    schedTab.style.background = 'rgba(255,90,31,0.25)';
+    schedTab.style.background = 'color-mix(in srgb, var(--accent) 25%, transparent)';
     setTimeout(() => { schedTab.style.background = ''; }, 1500);
   }
 }
@@ -7547,13 +7863,13 @@ function applyScheduleAdd(sessions) {
   });
   trainingPlan.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   savePlan();
-  document.getElementById('generateBtn').textContent = '↺ Regenerate';
+  document.getElementById('generateBtn').textContent = 'New plan';
   document.getElementById('adaptBtn').style.display = '';
   if (currentTab === 'schedule') renderSchedule();
   renderDashboard();
   showToast(added ? `Coach added ${added} session${added > 1 ? 's' : ''} ✓` : 'Schedule updated by coach ✓');
   const schedTab = document.getElementById('tab-schedule');
-  schedTab.style.background = 'rgba(255,90,31,0.25)';
+  schedTab.style.background = 'color-mix(in srgb, var(--accent) 25%, transparent)';
   setTimeout(() => { schedTab.style.background = ''; }, 1500);
 }
 
@@ -7643,13 +7959,13 @@ function applyScheduleSet(plan) {
   sessionFeedback = {};
   adaptationNotes = {};
   savePlan();
-  document.getElementById('generateBtn').textContent = '↺ Regenerate';
+  document.getElementById('generateBtn').textContent = 'New plan';
   document.getElementById('adaptBtn').style.display = '';
   if (currentTab === 'schedule') renderSchedule();
   renderDashboard();
   showToast('Coach built your schedule ✓');
   const schedTab = document.getElementById('tab-schedule');
-  schedTab.style.background = 'rgba(255,90,31,0.25)';
+  schedTab.style.background = 'color-mix(in srgb, var(--accent) 25%, transparent)';
   setTimeout(() => { schedTab.style.background = ''; }, 1500);
 }
 
@@ -7903,18 +8219,25 @@ function autoResize(el) {
 }
 
 // ── TOAST ──────────────────────────────────────────────────
-function showToast(msg, warn = false) {
+function showToast(msg, warn = false, undo = null) {
   const t = document.createElement('div');
   t.style.cssText = `
-    position:fixed; bottom:80px; left:50%; transform:translateX(-50%);
+    position:fixed; bottom:calc(80px + env(safe-area-inset-bottom, 0px)); left:16px; right:16px; margin:0 auto; width:fit-content; max-width:calc(100vw - 32px);
     background:${warn ? '#D64A3A' : '#16140F'}; color:#fff;
     padding:8px 16px; border-radius:20px; font-size:12px; font-weight:600;
     font-family:'Bricolage Grotesque',sans-serif; z-index:999; animation:slideIn 0.2s ease;
-    white-space:nowrap;
+    text-align:center;
   `;
   t.textContent = msg;
+  if (undo) {
+    const b = document.createElement('button');
+    b.textContent = 'Undo';
+    b.style.cssText = 'background:none;border:none;color:inherit;font:inherit;text-decoration:underline;min-height:44px;padding:0 6px 0 14px;cursor:pointer;';
+    b.onclick = () => { t.remove(); undo(); };
+    t.appendChild(b);
+  }
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2500);
+  setTimeout(() => t.remove(), undo ? 6000 : 2500);
 }
 </script>
 </body>
