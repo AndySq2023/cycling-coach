@@ -107,7 +107,7 @@
     letter-spacing: 0.18em;
     text-transform: uppercase;
   }
-  /* The real state of the last syncs (paintSyncStatus), not decoration. Opens My Data. */
+  /* The real state of the last syncs (paintSyncStatus), not decoration. Opens the sync sheet. */
   .header-status {
     font: 500 13px 'Inter', -apple-system, sans-serif;
     color: var(--text-mid);
@@ -374,6 +374,10 @@
   }
   .more-sheet button.close { justify-content: center; min-height: 44px; border-radius: 22px; margin: 6px 0 0; }
 
+  .sync-row { display: flex; align-items: center; gap: 12px; min-height: 64px; border-top: 1px solid var(--hair); font: 500 15px/1.4 'Inter', -apple-system, sans-serif; }
+  .sync-row p { flex: 1; min-width: 0; }
+  .sync-row small { display: block; font-size: 13px; font-weight: 400; color: var(--text-mid); }
+  .more-sheet .sync-row button { width: auto; min-height: 44px; margin: 0; padding: 0 18px; border-radius: 22px; }
   .chat-tools { display: flex; justify-content: flex-end; padding: 0 16px; flex-shrink: 0; }
   .chat-tools.hidden { display: none; }
 
@@ -1553,7 +1557,7 @@
   <div class="avatar"></div>
   <div class="header-info">
     <div class="header-name">Coach <span class="preview-badge" id="previewBadge" hidden>PREVIEW</span></div>
-    <button class="header-status" id="syncStatus" onclick="togglePanel()" aria-live="polite"><span class="status-dot"></span>Not synced</button>
+    <button class="header-status" id="syncStatus" onclick="openSyncSheet()" aria-haspopup="dialog" aria-live="polite"><span class="status-dot"></span>Not synced</button>
   </div>
   <div class="header-actions">
     <button class="data-panel-toggle" id="themeBtn" onclick="toggleTheme()">Light</button>
@@ -1780,6 +1784,11 @@
     </nav>
 
     <!-- Phone only: the tabs that don't fit the bottom bar -->
+    <dialog class="more-sheet" id="syncSheet" aria-labelledby="syncTitle" onclick="if(event.target===this)this.close()">
+      <h2 id="syncTitle">Sync</h2>
+      <div id="syncRows"></div>
+      <button class="close" onclick="document.getElementById('syncSheet').close()">Close</button>
+    </dialog>
     <dialog class="more-sheet" id="moreSheet" aria-labelledby="moreTitle" onclick="if(event.target===this)this.close()">
       <h2 id="moreTitle">More</h2>
       <button onclick="fromMoreSheet('routes')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h7"/></svg>Routes</button>
@@ -1948,6 +1957,7 @@
 
     <div class="modal-actions">
       <button class="gen-btn secondary" onclick="closeFeedbackModal()">Cancel</button>
+      <button class="gen-btn secondary" id="removeRatingBtn" onclick="removeRating()">Remove</button>
       <button class="gen-btn primary" onclick="submitFeedback()">Save &amp; Adapt</button>
     </div>
   </div>
@@ -2945,6 +2955,20 @@ function paintSyncStatus() {
   if (!el) return;
   const s = syncSummary(syncState, syncedAt);
   el.innerHTML = `<span class="status-dot ${s.dot}"></span>${escapeHtml(s.text)}`;
+  const sheet = document.getElementById('syncSheet');
+  if (sheet && sheet.open) paintSyncSheet();
+}
+
+function openSyncSheet() {
+  paintSyncSheet();
+  document.getElementById('syncSheet').showModal();
+}
+function paintSyncSheet() {
+  const has = { WHOOP: athleteData.whoop, Strava: athleteData.strava, 'intervals.icu': athleteData.intervals, Weather: athleteData.weather };
+  const say = n => ({ ok: 'Up to date', busy: 'Syncing', fail: has[n] ? 'Didn’t sync. Showing the last numbers that loaded.' : 'Didn’t sync. No numbers yet.' })[syncState[n]] || 'Not synced yet';
+  document.getElementById('syncRows').innerHTML = Object.keys(has).map(n => `<div class="sync-row"><span class="status-dot ${syncState[n] || ''}"></span>
+    <p>${n}<small>${say(n)}</small></p>
+    ${syncState[n] === 'busy' ? '' : `<button onclick="retrySync('${n}')">${syncState[n] === 'fail' ? 'Try again' : 'Sync'}</button>`}</div>`).join('');
 }
 
 function retrySync(name) {
@@ -3072,6 +3096,7 @@ function todaySessionHtml(ts, today) {
     <div class="td-row">
       <button class="td-btn${rated ? '' : ' primary'}" onclick="openFeedbackModal('${esc(String(ts.id))}')">${rated ? 'Edit rating' : done ? 'Rate it' : 'Log session'}</button>
       <button class="td-btn" onclick="chatAboutSession('${esc(String(ts.id))}')">Ask coach</button>
+      <button class="td-btn" onclick="switchTab('schedule')">See the week</button>
     </div>`;
 }
 
@@ -6097,6 +6122,8 @@ function openFeedbackModal(sessionId) {
   document.getElementById('feedbackNotes').value = '';
   document.getElementById('rpeDesc').textContent = 'Select your perceived exertion';
 
+  document.getElementById('removeRatingBtn').style.display = sessionFeedback[sessionId]?.rpe ? '' : 'none';
+
   // pre-fill existing feedback
   const existing = sessionFeedback[sessionId];
   if (existing) {
@@ -6115,6 +6142,25 @@ function openFeedbackModal(sessionId) {
 function closeFeedbackModal() {
   document.getElementById('feedbackModal').classList.add('hidden');
   feedbackTargetId = null;
+}
+
+// Takes the rating off, keeps what Strava measured. Undo puts it back with a fresh
+// timestamp so it wins over the removal on every device.
+function removeRating() {
+  const id = feedbackTargetId, s = findSession(id), old = sessionFeedback[id];
+  if (!s || !old) return;
+  if (old.actual) sessionFeedback[id] = { actual: old.actual, timestamp: Date.now() };
+  else delete sessionFeedback[id];
+  if (DC) { feedbackLog = DC.removeFeedback(feedbackLog, s.date, s.type, Date.now()); persistDayRecord(); }
+  const redraw = () => { savePlan(); renderSchedule(); renderDashboard(); };
+  redraw();
+  closeFeedbackModal();
+  showToast('Rating removed', false, () => {
+    const now = findSession(id);
+    if (!now || now.date !== s.date || now.type !== s.type) { showToast('The plan has changed, so that rating can’t go back', true); return; }
+    sessionFeedback[id] = { ...old, timestamp: Date.now() };
+    redraw();
+  });
 }
 
 async function submitFeedback() {
@@ -8173,7 +8219,7 @@ function autoResize(el) {
 }
 
 // ── TOAST ──────────────────────────────────────────────────
-function showToast(msg, warn = false) {
+function showToast(msg, warn = false, undo = null) {
   const t = document.createElement('div');
   t.style.cssText = `
     position:fixed; bottom:calc(80px + env(safe-area-inset-bottom, 0px)); left:16px; right:16px; margin:0 auto; width:fit-content; max-width:calc(100vw - 32px);
@@ -8183,8 +8229,15 @@ function showToast(msg, warn = false) {
     text-align:center;
   `;
   t.textContent = msg;
+  if (undo) {
+    const b = document.createElement('button');
+    b.textContent = 'Undo';
+    b.style.cssText = 'background:none;border:none;color:inherit;font:inherit;text-decoration:underline;min-height:44px;padding:0 6px 0 14px;cursor:pointer;';
+    b.onclick = () => { t.remove(); undo(); };
+    t.appendChild(b);
+  }
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2500);
+  setTimeout(() => t.remove(), undo ? 6000 : 2500);
 }
 </script>
 </body>

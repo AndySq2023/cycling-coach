@@ -29,6 +29,9 @@
   function cleanFeedback(e) {
     if (!e || !isDate(e.date)) return null;
     const out = { date: e.date, type: str(e.type, 80) || 'Session', at: Number.isFinite(+e.at) ? +e.at : 0 };
+    // A removed rating stays as a marker. Merging only ever adds, so deleting the entry
+    // here would just let the next sync bring it back.
+    if (e.removed === true) return { ...out, removed: true };
     const rpe = inRange(e.rpe, 1, 10);
     if (rpe != null) out.rpe = rpe;
     const feel = (Array.isArray(e.feel) ? e.feel : []).map(f => str(f, 40)).filter(Boolean).slice(0, 8);
@@ -76,10 +79,14 @@
     return mergeFeedbackLog(kept, fresh);
   }
 
+  function removeFeedback(log, date, type, at) {
+    return mergeFeedbackLog((Array.isArray(log) ? log : []).filter(e => !(e.date === date && e.type === type)), [{ date, type, at, removed: true }]);
+  }
+
   // Rated sessions that are not in the current plan — what a replaced week left behind.
   function pastFeedback(log, plan) {
     const live = new Set((Array.isArray(plan) ? plan : []).map(s => s.date + '|' + s.type));
-    return (Array.isArray(log) ? log : []).filter(e => !live.has(e.date + '|' + e.type));
+    return (Array.isArray(log) ? log : []).filter(e => !e.removed && !live.has(e.date + '|' + e.type));
   }
 
   // ── check-ins ─────────────────────────────────────────────
@@ -112,7 +119,7 @@
 
   root.DayCore = {
     FEEDBACK_MAX, CHECKIN_MAX, LEGS, ENERGY,
-    mergeFeedbackLog, archiveFeedback, pastFeedback,
+    mergeFeedbackLog, archiveFeedback, removeFeedback, pastFeedback,
     mergeCheckins, setCheckin, legsWord, energyWord, isRideSession,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

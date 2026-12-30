@@ -76,3 +76,11 @@ test('ride sessions are told apart from rest and strength', () => {
   assert.ok(r('Zone 2 Endurance') && r('Threshold Intervals', 'high') && r('Recovery Spin'));
   assert.ok(!r('Rest Day', 'rest') && !r('Upper Body Strength') && !r('Resistance bands') && !r('Rest + Pull A'));
 });
+
+test('a removed rating stays removed after syncing, until it is rated again', () => {
+  const log = D.archiveFeedback([], plan, fb);
+  const gone = D.removeFeedback(log, '2026-12-21', 'Zone 2', 500);
+  assert.deepEqual(D.pastFeedback(D.mergeFeedbackLog(gone, log), []), []);
+  const again = D.archiveFeedback(gone, plan, { s1: { ...fb.s1, timestamp: 600 } });
+  assert.deepEqual(D.pastFeedback(again, []).map(e => e.rpe), [4]);
+});
