@@ -7,7 +7,7 @@
 // invalidates the old one. Vercel's filesystem is read-only, so the rotated token
 // MUST be persisted in Vercel KV. KV is effectively required for this function.
 import { requireAuth } from './_auth.js';
-import { kvGet, kvSet, cached, envKey } from './_kv.js';
+import { kvGet, saveToken, cached, envKey, TOKEN_NOT_SAVED } from './_kv.js';
 
 const WHOOP_TOKEN_URL = 'https://api.prod.whoop.com/oauth/oauth2/token';
 const WHOOP_API_BASE = 'https://api.prod.whoop.com/developer/v2';
@@ -36,7 +36,7 @@ async function getAccessToken() {
 
   const tok = await res.json();
   // WHOOP rotates the refresh token on every refresh — persist it or the next call fails.
-  if (tok.refresh_token) await kvSet(TOKEN_KEY, tok.refresh_token);
+  if (tok.refresh_token) await saveToken('WHOOP', TOKEN_KEY, tok.refresh_token);
   return tok.access_token;
 }
 
@@ -98,6 +98,6 @@ export default async function handler(req, res) {
     res.status(200).json(await getWhoopSummary(req.query?.fresh === '1'));
   } catch (err) {
     // { error } over HTTP 200 so the existing handler surfaces it cleanly.
-    res.status(200).json({ error: err?.message || String(err) });
+    res.status(200).json({ error: err?.message || String(err), ...(err?.code === TOKEN_NOT_SAVED && { code: err.code }) });
   }
 }

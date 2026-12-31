@@ -2041,6 +2041,7 @@ let conversationHistory = [];
 let panelOpen = false;
 let currentTab = 'today';
 let syncState = {};          // source → 'busy' | 'ok' | 'fail'; see setSync()
+let syncNotes = {};          // source → why its last sync failed, when we can say; see syncError()
 let syncedAt = '';
 let _openSession = null;     // Training card that is open; null = today's, '' = none
 
@@ -2932,13 +2933,22 @@ function fromMoreSheet(tab) { document.getElementById('moreSheet').close(); swit
 // ── SYNC STATUS ────────────────────────────────────────────
 // One record of how each source's last sync went, behind the header dot and the
 // "didn't sync" card on Today. Functions, because init() starts the syncs.
-function setSync(name, state) {
+function setSync(name, state, note = '') {
   const was = syncState[name];
   syncState[name] = state;
+  syncNotes[name] = note;
   if (state === 'ok') syncedAt = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
   paintSyncStatus();
   // Only a failure (or its retry) changes Today by itself; a success redraws it anyway.
   if ((state === 'fail' || was === 'fail') && currentTab === 'today') renderDashboard();
+}
+
+// Pure: an { error, code } reply → the Error to throw. Only a lost sign-in token carries a
+// note for the athlete to read; other errors are technical and stay in the console.
+function syncError(d) {
+  const err = new Error(d.error);
+  err.note = d.code === 'TOKEN_NOT_SAVED' ? d.error : '';
+  return err;
 }
 
 // Pure: {WHOOP:'ok', Strava:'fail'} → what the header says. A failure outranks a success.
@@ -2967,7 +2977,7 @@ function paintSyncSheet() {
   const has = { WHOOP: athleteData.whoop, Strava: athleteData.strava, 'intervals.icu': athleteData.intervals, Weather: athleteData.weather };
   const say = n => ({ ok: 'Up to date', busy: 'Syncing', fail: has[n] ? 'Didn’t sync. Showing the last numbers that loaded.' : 'Didn’t sync. No numbers yet.' })[syncState[n]] || 'Not synced yet';
   document.getElementById('syncRows').innerHTML = Object.keys(has).map(n => `<div class="sync-row"><span class="status-dot ${syncState[n] || ''}"></span>
-    <p>${n}<small>${say(n)}</small></p>
+    <p>${n}<small>${say(n)}${syncNotes[n] ? ' ' + escapeHtml(syncNotes[n]) : ''}</small></p>
     ${syncState[n] === 'busy' ? '' : `<button onclick="retrySync('${n}')">${syncState[n] === 'fail' ? 'Try again' : 'Sync'}</button>`}</div>`).join('');
 }
 
@@ -2980,7 +2990,7 @@ function syncFailHtml() {
   const failed = Object.keys(syncState).filter(n => syncState[n] === 'fail');
   if (!failed.length) return '';
   return `<section class="td-c td-fail" role="status">${failed.map(n => `<div><span class="status-dot fail"></span>
-    <p><b>${n} didn’t sync</b><span>${has[n] ? 'Showing the last numbers that loaded.' : 'No numbers from it yet.'}</span></p>
+    <p><b>${n} didn’t sync</b><span>${has[n] ? 'Showing the last numbers that loaded.' : 'No numbers from it yet.'}${syncNotes[n] ? ' ' + escapeHtml(syncNotes[n]) : ''}</span></p>
     <button class="td-btn" onclick="retrySync('${n}')">Try again</button></div>`).join('')}</section>`;
 }
 
@@ -3876,7 +3886,7 @@ async function syncWHOOP(force = false) {
     const res = await coachFetch(API.whoop + '/api/whoop' + (force ? '?fresh=1' : ''));
     if (!res.ok) throw new Error(`Server error ${res.status}`);
     const d = await res.json();
-    if (d.error) throw new Error(d.error);
+    if (d.error) throw syncError(d);
 
     athleteData.whoop = d;
 
@@ -3908,8 +3918,8 @@ async function syncWHOOP(force = false) {
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
-    setSync('WHOOP', 'fail');
-    showToast(IS_LOCAL ? '⚠️ Could not reach WHOOP bridge. Is the local server (localhost:3001) running?' : '⚠️ WHOOP sync failed. Check /api/whoop (creds/KV) in Vercel.', true);
+    setSync('WHOOP', 'fail', err.note);
+    showToast(err.note ? '⚠️ ' + err.note : IS_LOCAL ? '⚠️ Could not reach WHOOP bridge. Is the local server (localhost:3001) running?' : '⚠️ WHOOP sync failed. Check /api/whoop (creds/KV) in Vercel.', true);
     console.error(err);
   }
 
@@ -3933,7 +3943,7 @@ async function syncStrava(force = false, quiet = false) {
     const res = await coachFetch(API.strava + '/api/strava' + (force ? '?fresh=1' : ''));
     if (!res.ok) throw new Error(`Server error ${res.status}`);
     const d = await res.json();
-    if (d.error) throw new Error(d.error);
+    if (d.error) throw syncError(d);
 
     athleteData.strava = d;
     _lastStravaSync = Date.now();
@@ -3966,8 +3976,8 @@ async function syncStrava(force = false, quiet = false) {
   } catch (err) {
     status.textContent = 'sync failed';
     status.style.color = 'var(--danger)';
-    setSync('Strava', 'fail');
-    showToast(IS_LOCAL ? '⚠️ Could not reach the local Strava proxy (localhost:3002).' : '⚠️ Strava sync failed. Check /api/strava (creds/KV) in Vercel.', true);
+    setSync('Strava', 'fail', err.note);
+    showToast(err.note ? '⚠️ ' + err.note : IS_LOCAL ? '⚠️ Could not reach the local Strava proxy (localhost:3002).' : '⚠️ Strava sync failed. Check /api/strava (creds/KV) in Vercel.', true);
     console.error(err);
   }
 

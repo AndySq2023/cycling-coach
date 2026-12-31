@@ -3,7 +3,7 @@
 // shape the app expects. Credentials come from env vars (STRAVA_REFRESH_TOKEN seed),
 // with the rotated token persisted at KV 'strava_refresh_token'.
 import { requireAuth } from './_auth.js';
-import { kvGet, kvSet, cached, envKey } from './_kv.js';
+import { kvGet, saveToken, cached, envKey, TOKEN_NOT_SAVED } from './_kv.js';
 // Response shaping is shared with the local proxy — see shared/strava-core.js.
 // This file owns ONLY credential handling (KV/env) and the HTTP surface.
 import { buildStravaSummary } from '../shared/strava-core.js';
@@ -30,7 +30,7 @@ async function getAccessToken() {
 
   const tok = await res.json();
   if (tok.refresh_token && tok.refresh_token !== refresh_token) {
-    await kvSet(TOKEN_KEY, tok.refresh_token);
+    await saveToken('Strava', TOKEN_KEY, tok.refresh_token);
   }
   return tok.access_token;
 }
@@ -53,6 +53,6 @@ export default async function handler(req, res) {
     res.status(200).json(await getStravaSummary(req.query?.fresh === '1'));
   } catch (err) {
     // { error } over HTTP 200 so the existing handler surfaces it cleanly.
-    res.status(200).json({ error: err?.message || String(err) });
+    res.status(200).json({ error: err?.message || String(err), ...(err?.code === TOKEN_NOT_SAVED && { code: err.code }) });
   }
 }
